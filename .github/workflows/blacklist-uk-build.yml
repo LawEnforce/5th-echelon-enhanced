@@ -1,0 +1,63 @@
+name: Blacklist Ukrainian Launcher
+
+on:
+  push:
+    branches:
+      - localization-uk-v0.5.8
+    paths:
+      - '.github/workflows/blacklist-uk-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target-uk
+      CARGO_INCREMENTAL: 0
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Verify source version
+        shell: pwsh
+        run: |
+          git log -2 --oneline
+          Get-Content release.toml
+          Get-Content rust-toolchain.toml
+
+      - name: Prepare Rust
+        shell: pwsh
+        run: |
+          rustup show
+          rustc --version
+          cargo --version
+
+      - name: Prepare Protobuf
+        shell: pwsh
+        run: |
+          if (-not (Get-Command protoc -ErrorAction SilentlyContinue)) {
+              choco install protoc -y --no-progress
+              if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      - name: Build launcher
+        shell: pwsh
+        run: |
+          cargo build --locked --release --manifest-path launcher-slint/Cargo.toml --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload launcher
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blacklist-launcher-baseline-x64
+          path: target-uk/x86_64-pc-windows-msvc/release/launcher-slint.exe
+          if-no-files-found: error
+          retention-days: 7
