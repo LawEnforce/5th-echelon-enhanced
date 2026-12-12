@@ -25,3 +25,7 @@ Language changes are dispatched from Settings to the Slint event-loop thread; th
 ## Prototype 04A
 
 Targeted localization audit: all 25 Hook::LABELS (including the feature-gated entry) have Ukrainian translations in the launcher presentation dictionary. The shared hook configuration, serialized values and hook behavior are unchanged. Also localize notification choices, beta feature captions, advanced diagnostics explanation, and match capacity/friend captions. Keep original map, mission, and mode names. This is not a complete audit of every error or dialog; diagnostic build only.
+
+## Prototype 04B — BlacklistFix identity and preference UI
+
+Upstream product/version remain 5th Echelon Enhanced 0.5.8. Unofficial modification BlacklistFix 0.1.0-dev, credited to Daimonos for Ukrainian localization and modification development. Original authors and license notices preserved. Settings > BlacklistFix stores independent opt-in preferences (default off) in blacklistfix-preferences.json under setup::app_data_dir(). These preferences are not applied by the diagnostic executable. Integration of the separately tested native C++ CPU affinity monitor and borderless configuration fix is a subsequent step. No changes to the game binaries, DLL, network, updater or release version. The full remaining-string audit is still pending.

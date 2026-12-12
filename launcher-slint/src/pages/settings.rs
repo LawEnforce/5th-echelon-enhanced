@@ -104,7 +104,9 @@ impl Screen for SettingsPage {
 
     fn view(&mut self, app: &AppHandle) -> PageView {
         let v = json(&crate::settings::settings(app.state::<Launcher>()));
-        let sections = pairs(arr(&v, "sections")).into_iter().map(|(id, label)| (id, crate::locale::text(&label).to_owned())).collect::<Vec<_>>();
+        let mut sections = pairs(arr(&v, "sections")).into_iter().map(|(id, label)| (id, crate::locale::text(&label).to_owned())).collect::<Vec<_>>();
+        let at = sections.iter().position(|(id, _)| id == "advanced").unwrap_or(sections.len());
+        sections.insert(at, ("blacklistfix".into(), "BlacklistFix".into()));
         if !sections.iter().any(|(id, _)| *id == self.section) {
             self.section = "game".into();
         }
@@ -115,7 +117,7 @@ impl Screen for SettingsPage {
             r.add(note(format!("{managed} manages this install: server, account and network settings are read-only here.")));
         }
         let has_game = v.get("game").is_some_and(|g| !g.is_null());
-        if !has_game && !matches!(self.section.as_str(), "game" | "identity" | "display" | "feedback" | "beta" | "about") {
+        if !has_game && !matches!(self.section.as_str(), "game" | "identity" | "display" | "feedback" | "beta" | "about" | "blacklistfix") {
             r.add(note("Find the game first (Settings › Game)."));
         }
         match self.section.as_str() {
@@ -127,6 +129,7 @@ impl Screen for SettingsPage {
             "save" => self.save(&v, &mut r),
             "client" => self.client(&v, &mut r),
             "advanced" => advanced(&v, &mut r),
+            "blacklistfix" => blacklistfix(&mut r),
             "display" => self.display(&mut r),
             "feedback" => self.feedback(&v, &mut r),
             "beta" => self.beta(app, &mut r),
@@ -146,6 +149,11 @@ impl Screen for SettingsPage {
 
     fn toggled(&mut self, app: &AppHandle, id: &str, on: bool) {
         match id {
+            "blacklistfix:affinity" | "blacklistfix:borderless" => {
+                if let Err(e) = crate::blacklistfix::set(id, on) {
+                    app.state::<Launcher>().lock().notices.error(format!("{}: {e}", crate::locale::text("Could not save BlacklistFix preferences")));
+                }
+            }
             "show_passwords" => {
                 self.show_passwords = on;
                 if on {
@@ -306,6 +314,10 @@ impl Screen for SettingsPage {
 
     fn pressed(&mut self, app: &AppHandle, id: &str) {
         match id {
+            "blacklistfix:source" => {
+                let _ = crate::core::open_url("https://github.com/LawEnforce/5th-echelon-enhanced/tree/localization-uk-v0.5.8");
+            }
+            "blacklistfix:settings" => self.section("blacklistfix"),
             "pick-folder" => {
                 if let Some(dir) = rfd::FileDialog::new().set_title("Choose the folder with Blacklist_game.exe").pick_folder() {
                     crate::core::choose_game_dir(&app.state::<Launcher>().0, &dir.display().to_string());
@@ -1320,6 +1332,22 @@ impl SettingsPage {
         r.add(mpw);
         r.add(rule());
         r.add(note(crate::locale::text("And every player who reports a problem, sends a log or tests a release.")));
+        r.card("BlacklistFix");
+        r.add(caps(crate::locale::text("Unofficial modification")).tone("accent"));
+        r.add(bold("Daimonos"));
+        r.add(note(crate::locale::text("Ukrainian localization and BlacklistFix development")));
+        r.add(text(format!("{}: {}", crate::locale::text("Modification version"), crate::blacklistfix::VERSION)));
+        r.add(note(crate::locale::text("English and Ukrainian interface with instant language switching.")));
+        r.add(rule());
+        r.add(bold(crate::locale::text("CPU affinity correction")));
+        r.add(note(crate::locale::text("Prevents the game from limiting itself to one logical processor. The planned native helper restores the tested affinity mask for DirectX 9 and DirectX 11.")));
+        r.add(bold(crate::locale::text("Borderless window fix (Alt+Tab)")));
+        r.add(note(crate::locale::text("Uses borderless window mode to improve switching between the game and other Windows applications.")));
+        r.add(warn(crate::locale::text("Integration pending: preferences only")));
+        r.add(buttons(vec![
+            super::b("blacklistfix:settings", crate::locale::text("Open BlacklistFix settings")),
+            super::b("blacklistfix:source", crate::locale::text("Modification source on GitHub")).kind("link"),
+        ]));
         r.out().add(
             support(
                 crate::locale::text("Support the community servers"),
@@ -1354,6 +1382,25 @@ fn notifications(v: &Value, r: &mut Rows) {
     r.add(note(
         crate::locale::text("\"Outside matches\" keeps Global quiet while you play a match; it still tells you when someone names you."),
     ));
+}
+
+fn blacklistfix(r: &mut Rows) {
+    r.card(crate::locale::text("Windows game compatibility fixes"));
+    r.add(warn(crate::locale::text("Integration pending: preferences only")));
+    r.add(note(crate::locale::text("These choices are saved separately. This diagnostic launcher does not apply either fix yet. The native BlacklistFix module must be integrated and tested first.")));
+    let prefs = match crate::blacklistfix::load() {
+        Ok(prefs) => prefs,
+        Err(e) => {
+            r.add(bad(format!("{}: {e}", crate::locale::text("Could not read BlacklistFix preferences"))));
+            return;
+        }
+    };
+    r.card(crate::locale::text("Desired settings for the future native helper"));
+    r.add(switch("blacklistfix:affinity", crate::locale::text("Enable CPU affinity correction"), prefs.affinity)
+        .sub(crate::locale::text("Prevents the game from limiting itself to one logical processor. The planned native helper restores the tested affinity mask for DirectX 9 and DirectX 11.")));
+    r.add(switch("blacklistfix:borderless", crate::locale::text("Enable borderless window fix"), prefs.borderless)
+        .sub(crate::locale::text("Uses borderless window mode to improve switching between the game and other Windows applications.")));
+    r.add(note(crate::locale::text("The original game files, game client and network protocol are not changed by these preferences.")));
 }
 
 fn advanced(v: &Value, r: &mut Rows) {

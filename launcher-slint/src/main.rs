@@ -13,6 +13,7 @@ mod feedback;
 mod host;
 mod intel;
 mod locale;
+mod blacklistfix;
 mod pages;
 mod settings;
 mod shell;
