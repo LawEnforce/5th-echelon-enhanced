@@ -513,10 +513,10 @@ impl Screen for SettingsPage {
 impl SettingsPage {
     fn game(&mut self, app: &AppHandle, v: &Value, r: &mut Rows) {
         let g = v.get("game").filter(|g| !g.is_null());
-        r.card("Game folder");
+        r.card(crate::locale::text("Game folder"));
         let current = g.map(|g| st(g, "dir")).unwrap_or_default();
         let shown = ::setup::game::tidy_dir(std::path::Path::new(&current)).display().to_string();
-        r.add(text(if current.is_empty() { "Not found yet.".into() } else { shown }));
+        r.add(text(if current.is_empty() { crate::locale::text("Not found yet.").into() } else { shown }));
         self.found = crate::core::find_games();
         // The same folder written another way ('/' for '\', another case) isn't another install.
         self.found
@@ -524,93 +524,95 @@ impl SettingsPage {
         if !self.found.is_empty() {
             r.add(choice(
                 "other_install",
-                "Other installs found",
+                crate::locale::text("Other installs found"),
                 &self.found.iter().map(|d| (d.clone(), d.clone())).collect::<Vec<_>>(),
                 "",
             ));
         }
-        let mut row = vec![super::b("pick-folder", "Choose folder…")];
+        let mut row = vec![super::b("pick-folder", crate::locale::text("Choose folder…"))];
         if g.is_some() {
-            row.push(super::b("act:open-game-folder", "Open folder"));
+            row.push(super::b("act:open-game-folder", crate::locale::text("Open folder")));
         }
         r.add(buttons(row));
         let Some(g) = g else { return };
         let running = bo(g, "running");
-        r.card("Options");
+        r.card(crate::locale::text("Options"));
         if !st(g, "renderer").is_empty() {
             r.add(segments(
                 "renderer",
-                "Renderer",
-                &[("dx11".into(), "DirectX 11 (recommended)".into()), ("dx9".into(), "DirectX 9".into())],
+                crate::locale::text("Renderer"),
+                &[("dx11".into(), crate::locale::text("DirectX 11 (recommended)").into()), ("dx9".into(), "DirectX 9".into())],
                 &st(g, "renderer"),
             ));
-            let note_text = st(g, "renderer_note");
+            let note_text = crate::locale::text(&st(g, "renderer_note")).to_owned();
             if !note_text.is_empty() {
                 r.add(if bo(g, "renderer_warn") { warn(note_text) } else { note(note_text) });
             }
         }
         if let Some(on) = g.get("through_steam").and_then(Value::as_bool) {
-            r.add(switch("through_steam", "Start the game through Steam (for Steam Input and controllers)", on));
-            r.add_if(on, || note("Steam then picks DirectX 9 or 11 (its Play menu or launch options), not the Renderer above, and the launcher can't tell from its exit code whether the game crashed."));
+            r.add(switch("through_steam", crate::locale::text("Start the game through Steam (for Steam Input and controllers)"), on));
+            r.add_if(on, || note(crate::locale::text("Steam then picks DirectX 9 or 11 (its Play menu or launch options), not the Renderer above, and the launcher can't tell from its exit code whether the game crashed.")));
         }
         if let Some(proton) = g.get("proton").filter(|p| !p.is_null()) {
-            r.add(note("Runs through Steam and Proton; Play asks Steam to start it."));
+            r.add(note(crate::locale::text("Runs through Steam and Proton; Play asks Steam to start it.")));
             let radv = g.get("radv_sonar").and_then(Value::as_str);
             if let Some(options) = proton.as_str() {
                 r.add(text(if radv == Some(options) {
-                    "This PC needs these Steam launch options (Properties › Launch options): for its CPU, or the game can freeze at start, and for its AMD graphics, or the sonar goggles show a flat white screen on DirectX 11:"
+                    crate::locale::text("This PC needs these Steam launch options (Properties › Launch options): for its CPU, or the game can freeze at start, and for its AMD graphics, or the sonar goggles show a flat white screen on DirectX 11:")
                 } else {
-                    "This CPU needs these Steam launch options (Properties › Launch options) or the game can freeze at start:"
+                    crate::locale::text("This CPU needs these Steam launch options (Properties › Launch options) or the game can freeze at start:")
                 }));
-                r.add(code(options).button(super::b(format!("copy:{options}"), "Copy")));
+                r.add(code(options).button(super::b(format!("copy:{options}"), crate::locale::text("Copy"))));
             }
             if let Some(options) = radv.filter(|r| proton.as_str() != Some(*r)) {
                 r.add(text(
-                    "AMD graphics: on DirectX 11 the sonar goggles show a flat white screen without these Steam launch options (Properties › Launch options):",
+                    crate::locale::text("AMD graphics: on DirectX 11 the sonar goggles show a flat white screen without these Steam launch options (Properties › Launch options):"),
                 ));
-                r.add(code(options).button(super::b(format!("copy:{options}"), "Copy")));
+                r.add(code(options).button(super::b(format!("copy:{options}"), crate::locale::text("Copy"))));
             }
         }
         let overlay = bo(g, "overlay");
-        r.add(switch("overlay", "In-game overlay", overlay));
+        r.add(switch("overlay", crate::locale::text("In-game overlay"), overlay));
         let keys: Vec<(String, String)> = arr(g, "overlay_keys").iter().filter_map(|k| k.as_str()).map(|k| (k.to_string(), k.to_string())).collect();
         let key = st(g, "overlay_key");
-        r.add(choice("overlay_key", "Opened with", &keys, &key).enabled(overlay));
+        r.add(choice("overlay_key", crate::locale::text("Opened with"), &keys, &key).enabled(overlay));
         r.add_if(overlay && key.starts_with('F') && key[1..].chars().all(|c| c.is_ascii_digit()), || {
-            note(format!(
-                "On most laptops, and some keyboards, hold Fn and press {key}. If nothing happens, pick another key here."
-            ))
+            note(if crate::locale::is_uk() {
+                format!("На більшості ноутбуків і деяких клавіатурах утримуйте Fn та натисніть {key}. Якщо нічого не відбувається, виберіть тут іншу клавішу.")
+            } else {
+                format!("On most laptops, and some keyboards, hold Fn and press {key}. If nothing happens, pick another key here.")
+            })
         });
         // In beta mode: the bug report's key (BP13), one of the overlay's keys but not the one
         // that opens it (that one opens the panel, where the Beta tab has the report too).
         if let Some(bug_key) = g.get("bug_key").and_then(Value::as_str) {
-            r.add(choice("bug_key", "Bug report opened with (beta mode)", &keys, bug_key).enabled(overlay));
+            r.add(choice("bug_key", crate::locale::text("Bug report opened with (beta mode)"), &keys, bug_key).enabled(overlay));
             r.add_if(overlay && bug_key == key, || note(format!("{key} opens the overlay: pick another key for the bug report.")));
         }
-        r.add(switch("auto_join_invite", "Join invites automatically", bo(g, "auto_join_invite")));
+        r.add(switch("auto_join_invite", crate::locale::text("Join invites automatically"), bo(g, "auto_join_invite")));
         if let Some(on) = g.get("without_ubisoft_connect").and_then(Value::as_bool) {
             r.add(
-                switch("without_ubisoft_connect", "Start without Ubisoft Connect", on)
-                    .sub("On by default: the game starts without opening Ubisoft Connect. Ubisoft's own overlay isn't there; everything 5th Echelon does works the same. Turn it off to start through Ubisoft Connect."),
+                switch("without_ubisoft_connect", crate::locale::text("Start without Ubisoft Connect"), on)
+                    .sub(crate::locale::text("On by default: the game starts without opening Ubisoft Connect. Ubisoft's own overlay isn't there; everything 5th Echelon does works the same. Turn it off to start through Ubisoft Connect.")),
             );
         } else if bo(g, "ubisoft_connect_later") {
             r.add(note(
-                "Starting without Ubisoft Connect is offered here once the game has started through it and signed in on this PC.",
+                crate::locale::text("Starting without Ubisoft Connect is offered here once the game has started through it and signed in on this PC."),
             ));
         }
         let blocked = st(g, "mouse_accel_blocked");
         if !blocked.is_empty() {
-            r.add(switch("disable_mouse_accel", "Mouse moves 1:1", false).enabled(false).sub(blocked));
+            r.add(switch("disable_mouse_accel", crate::locale::text("Mouse moves 1:1"), false).enabled(false).sub(blocked));
         } else {
-            let mut s = switch("disable_mouse_accel", "Mouse moves 1:1", bo(g, "disable_mouse_accel"))
-                .sub("The game caps how far the view can turn in one frame, so fast flicks feel like the mouse slows down. This widens that cap for a linear, 1:1 feel.");
-            s.text = "RECOMMENDED".into();
+            let mut s = switch("disable_mouse_accel", crate::locale::text("Mouse moves 1:1"), bo(g, "disable_mouse_accel"))
+                .sub(crate::locale::text("The game caps how far the view can turn in one frame, so fast flicks feel like the mouse slows down. This widens that cap for a linear, 1:1 feel."));
+            s.text = crate::locale::text("RECOMMENDED").into();
             r.add(s);
         }
         let brighten = bo(g, "brighten");
         let missing = st(g, "brighten_missing");
         r.add(
-            switch("brighten", "Brighten the picture", brighten)
+            switch("brighten", crate::locale::text("Brighten the picture"), brighten)
                 .enabled(!running && (brighten || missing.is_empty()))
                 .sub(st(g, "brighten_hover")),
         );
@@ -626,39 +628,39 @@ impl SettingsPage {
             } else {
                 format!("{:.2}", value / 100.0)
             };
-            r.add(slider("brightness", "Brightness", value, min, max, shown).enabled(!running));
+            r.add(slider("brightness", crate::locale::text("Brightness"), value, min, max, shown).enabled(!running));
         }
         if !missing.is_empty() {
             r.add(note(missing));
         } else if bo(g, "brighten_vkbasalt") && brighten {
-            r.add(note("In the game, Home turns the brightening off and on."));
+            r.add(note(crate::locale::text("In the game, Home turns the brightening off and on.")));
         }
-        r.add_if(running && brighten, || note("Close the game to change the picture brightness."));
+        r.add_if(running && brighten, || note(crate::locale::text("Close the game to change the picture brightness.")));
         r.add(
-            switch("disable_autoclimb", "No automatic climbing (Active Sprint)", bo(g, "disable_autoclimb"))
+            switch("disable_autoclimb", crate::locale::text("No automatic climbing (Active Sprint)"), bo(g, "disable_autoclimb"))
                 .enabled(!running)
-                .sub("The game climbs and vaults over edges by itself when you sprint into them. This turns that off, so climbing is only ever manual. Takes effect the next time the game starts."),
+                .sub(crate::locale::text("The game climbs and vaults over edges by itself when you sprint into them. This turns that off, so climbing is only ever manual. Takes effect the next time the game starts.")),
         );
-        r.add_if(running, || note("Close the game to change automatic climbing."));
-        let chat: Vec<(String, String)> = [("all", "Everyone"), ("team", "Team only"), ("off", "Off")]
+        r.add_if(running, || note(crate::locale::text("Close the game to change automatic climbing.")));
+        let chat: Vec<(String, String)> = [("all", crate::locale::text("Everyone")), ("team", crate::locale::text("Team only")), ("off", crate::locale::text("Off"))]
             .iter()
             .map(|(a, b)| (a.to_string(), b.to_string()))
             .collect();
-        r.add(note("In-match chat: whose lines the game's text chat shows you in a match. Blocked players are never shown; the overlay's Match tab mutes someone for a match. Takes effect the next time the game starts."));
+        r.add(note(crate::locale::text("In-match chat: whose lines the game's text chat shows you in a match. Blocked players are never shown; the overlay's Match tab mutes someone for a match. Takes effect the next time the game starts.")));
         r.add(segments("in_match_chat", "", &chat, &st(g, "in_match_chat")).enabled(!running));
         let levels: Vec<(String, String)> = arr(g, "log_levels").iter().filter_map(|k| k.as_str()).map(|k| (k.to_string(), k.to_string())).collect();
-        r.add(choice("log_level", "Client log detail", &levels, &st(g, "log_level")));
+        r.add(choice("log_level", crate::locale::text("Client log detail"), &levels, &st(g, "log_level")));
         let typed = self.command_line.clone().unwrap_or_else(|| st(g, "command_line"));
         r.add(
-            field("command_line", "Extra command line", typed)
-                .placeholder("Unreal Engine options")
-                .button(super::b("save-command-line", "Save").enabled(self.command_line.is_some())),
+            field("command_line", crate::locale::text("Extra command line"), typed)
+                .placeholder(crate::locale::text("Unreal Engine options"))
+                .button(super::b("save-command-line", crate::locale::text("Save")).enabled(self.command_line.is_some())),
         );
-        r.card("Beta features");
+        r.card(crate::locale::text("Beta features"));
         r.add(warn(
-            "Experimental: these may feel wrong, stutter, or crash the game. Turn one off if it gives you trouble.",
+            crate::locale::text("Experimental: these may feel wrong, stutter, or crash the game. Turn one off if it gives you trouble."),
         ));
-        r.add(note("While any of them is on, the launcher sends the game's full log (names, folders and addresses on your PC hidden) to your server's admins each time the game closes, so they can see how it went. Each takes effect the next time the game starts."));
+        r.add(note(crate::locale::text("While any of them is on, the launcher sends the game's full log (names, folders and addresses on your PC hidden) to your server's admins each time the game closes, so they can see how it went. Each takes effect the next time the game starts.")));
         let mut any = false;
         for f in arr(g, "beta_features") {
             let (Some(k), Some(l), Some(hover), Some(on)) = (
@@ -670,9 +672,9 @@ impl SettingsPage {
                 continue;
             };
             any |= on;
-            r.add(switch(k, l, on).sub(hover));
+            r.add(switch(k, crate::locale::text(l), on).sub(crate::locale::text(hover)));
         }
-        r.add_if(any, || accent("Beta on: your game's log is sent after each game."));
+        r.add_if(any, || accent(crate::locale::text("Beta on: your game's log is sent after each game.")));
         let _ = app;
     }
 
@@ -680,35 +682,35 @@ impl SettingsPage {
         let Some(n) = v.get("network").filter(|n| !n.is_null()) else { return };
         let locked = !st(v, "managed").is_empty();
         let nat = st(n, "nat");
-        r.card("Internet play");
-        r.add(note("How other players reach this PC."));
-        r.add(segments("nat", "", &NAT.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Vec<_>>(), &nat).enabled(!locked));
-        r.add(note(nat_says(&nat)));
+        r.card(crate::locale::text("Internet play"));
+        r.add(note(crate::locale::text("How other players reach this PC.")));
+        r.add(segments("nat", "", &NAT.iter().map(|(a, b)| (a.to_string(), crate::locale::text(b).to_string())).collect::<Vec<_>>(), &nat).enabled(!locked));
+        r.add(note(crate::locale::text(nat_says(&nat))));
         r.add_if(nat == "off", || {
-            warn("On a server with a relay, like the community network, players on the internet can't join you, and you can't join players whose games play through the relay. Use it for LAN or VPN servers.")
+            warn(crate::locale::text("On a server with a relay, like the community network, players on the internet can't join you, and you can't join players whose games play through the relay. Use it for LAN or VPN servers."))
         });
         r.add(
-            switch("port_mapping", "Open the game's port on the router (UPnP / NAT-PMP)", bo(n, "port_mapping"))
+            switch("port_mapping", crate::locale::text("Open the game's port on the router (UPnP / NAT-PMP)"), bo(n, "port_mapping"))
                 .enabled(nat != "off" && !locked)
-                .sub("Asks the router to forward UDP 13000 to this PC while the game runs, so other players can always reach you directly."),
+                .sub(crate::locale::text("Asks the router to forward UDP 13000 to this PC while the game runs, so other players can always reach you directly.")),
         );
         // J4: what the launcher knows about this network, on Automatic.
         if nat == "auto" && !locked {
             r.add(note(crate::settings::network_known(_app).unwrap_or_else(|| {
-                "The launcher checks each network you play on, and starts your games the way that works there.".into()
+                crate::locale::text("The launcher checks each network you play on, and starts your games the way that works there.").into()
             })));
             if self.checking_network {
-                r.add(working("Checking this network…"));
+                r.add(working(crate::locale::text("Checking this network…")));
             } else {
-                r.add(buttons(vec![super::b("check-network", "Check this network")]));
+                r.add(buttons(vec![super::b("check-network", crate::locale::text("Check this network"))]));
             }
         }
-        r.card("Connection test");
-        r.add(note("Checks each part of the connection in turn: the server's config, its API, signing in to the game service, how other players reach this PC (as the overlay shows it in game), and the server's helper for playing over the internet."));
+        r.card(crate::locale::text("Connection test"));
+        r.add(note(crate::locale::text("Checks each part of the connection in turn: the server's config, its API, signing in to the game service, how other players reach this PC (as the overlay shows it in game), and the server's helper for playing over the internet.")));
         if self.testing {
-            r.add(working("Testing…"));
+            r.add(working(crate::locale::text("Testing…")));
         } else {
-            r.add(buttons(vec![super::b("test", "Run the test")]));
+            r.add(buttons(vec![super::b("test", crate::locale::text("Run the test"))]));
         }
         match &self.tests {
             Some(Err(e)) => {
@@ -725,7 +727,7 @@ impl SettingsPage {
                     let fixable = cfg!(target_os = "windows") && name == launcher::settings::FIREWALL_TEST && tone == "warn";
                     let row = result(name.clone(), tone, note_text.clone());
                     r.add(if fixable {
-                        row.button(super::b("allow-game", "Allow the game").kind("fix"))
+                        row.button(super::b("allow-game", crate::locale::text("Allow the game")).kind("fix"))
                     } else {
                         row
                     });
@@ -733,36 +735,36 @@ impl SettingsPage {
             }
             None => {}
         }
-        r.card("Network adapter");
-        r.add(note("The game uses one network adapter for matches: automatically, the one that reaches your server, chosen each time the game starts. Pin one only if your group plays over a VPN on purpose."));
-        let mut options = vec![(String::new(), st(n, "automatic"))];
+        r.card(crate::locale::text("Network adapter"));
+        r.add(note(crate::locale::text("The game uses one network adapter for matches: automatically, the one that reaches your server, chosen each time the game starts. Pin one only if your group plays over a VPN on purpose.")));
+        let mut options = vec![(String::new(), crate::locale::text(&st(n, "automatic")).to_owned())];
         for a in arr(n, "adapters") {
             if let (Some(name), Some(ip)) = (a.get(0).and_then(Value::as_str), a.get(1).and_then(Value::as_str)) {
                 options.push((name.to_string(), format!("{name} · {ip}")));
             }
         }
         let adapter = st(n, "adapter");
-        r.add(choice("adapter", "Adapter", &options, &adapter).enabled(!locked));
+        r.add(choice("adapter", crate::locale::text("Adapter"), &options, &adapter).enabled(!locked));
         r.add_if(!adapter.is_empty(), || {
-            switch("require_adapter", "Don't start the game without this adapter", bo(n, "require_adapter"))
+            switch("require_adapter", crate::locale::text("Don't start the game without this adapter"), bo(n, "require_adapter"))
                 .enabled(!locked)
-                .sub("Stops the game from quietly playing over the wrong network when your VPN is off.")
+                .sub(crate::locale::text("Stops the game from quietly playing over the wrong network when your VPN is off."))
         });
-        r.card("Through HTTPS");
-        r.add(note("Where the game's traffic (UDP) is blocked, as on some mobile data, the game goes through the server over HTTPS instead: the launcher checks at every start. Slower than usual, so only when needed."));
+        r.card(crate::locale::text("Through HTTPS"));
+        r.add(note(crate::locale::text("Where the game's traffic (UDP) is blocked, as on some mobile data, the game goes through the server over HTTPS instead: the launcher checks at every start. Slower than usual, so only when needed.")));
         r.add(
-            switch("tunnel_always", "Always go through HTTPS", launcher::prefs::Prefs::tunnel_always())
-                .sub("For a connection that lets some of the game's traffic through but loses most of it, which the check at start can miss."),
+            switch("tunnel_always", crate::locale::text("Always go through HTTPS"), launcher::prefs::Prefs::tunnel_always())
+                .sub(crate::locale::text("For a connection that lets some of the game's traffic through but loses most of it, which the check at start can miss.")),
         );
-        r.card("Signing in");
-        r.add(note("Where your connection to the server keeps losing its answers, the game signs in through the relay near you instead: the game notices, and the next start goes that way on this network for a week."));
+        r.card(crate::locale::text("Signing in"));
+        r.add(note(crate::locale::text("Where your connection to the server keeps losing its answers, the game signs in through the relay near you instead: the game notices, and the next start goes that way on this network for a week.")));
         r.add(
             switch(
                 "sign_in_via_relay",
-                "Always sign in through the relay near you",
+                crate::locale::text("Always sign in through the relay near you"),
                 launcher::prefs::Prefs::sign_in_via_relay(),
             )
-            .sub("On every network. Only on a network with relays, and slower to sign in than directly when the direct way works."),
+            .sub(crate::locale::text("On every network. Only on a network with relays, and slower to sign in than directly when the direct way works.")),
         );
     }
 
@@ -774,10 +776,10 @@ impl SettingsPage {
         let profiles = arr(v, "profiles");
         r.card("Servers and accounts");
         if profiles.is_empty() {
-            r.add(note("None yet. Join one on the Play screen."));
+            r.add(note(crate::locale::text("None yet. Join one on the Play screen.")));
             return;
         }
-        r.add(switch("show_passwords", "Show passwords", self.show_passwords));
+        r.add(switch("show_passwords", crate::locale::text("Show passwords"), self.show_passwords));
         for p in profiles {
             let name = st(p, "name");
             let password = if self.show_passwords {
@@ -787,20 +789,20 @@ impl SettingsPage {
             };
             if self.renaming.as_ref().is_some_and(|(n, _)| *n == name) {
                 let to = self.renaming.as_ref().map(|(_, t)| t.clone()).unwrap_or_default();
-                r.add(item(st(p, "server"), "A new name on this server; friends and invites carry on"));
+                r.add(item(st(p, "server"), crate::locale::text("A new name on this server; friends and invites carry on")));
                 r.add(
                     field("rename", "", to.clone())
-                        .placeholder("new name")
-                        .button(super::b("rename-save", "Save name").enabled(!to.trim().is_empty()))
-                        .button(super::b("rename-cancel", "Cancel")),
+                        .placeholder(crate::locale::text("new name"))
+                        .button(super::b("rename-save", crate::locale::text("Save name")).enabled(!to.trim().is_empty()))
+                        .button(super::b("rename-cancel", crate::locale::text("Cancel"))),
                 );
                 continue;
             }
-            let mut actions = vec![super::b(format!("rename:{name}"), "Rename").kind("fix").enabled(!locked)];
+            let mut actions = vec![super::b(format!("rename:{name}"), crate::locale::text("Rename")).kind("fix").enabled(!locked)];
             if !bo(p, "current") {
-                actions.push(super::b(format!("use:{name}"), "Use").kind("fix").enabled(!locked));
+                actions.push(super::b(format!("use:{name}"), crate::locale::text("Use")).kind("fix").enabled(!locked));
             }
-            actions.push(super::b(format!("remove:{name}"), "Remove").kind("fix").enabled(!locked));
+            actions.push(super::b(format!("remove:{name}"), crate::locale::text("Remove")).kind("fix").enabled(!locked));
             r.add(
                 item(st(p, "server"), format!("{} · {password}", st(p, "username")))
                     .on(bo(p, "current"))
@@ -814,24 +816,24 @@ impl SettingsPage {
         let id = json(&crate::settings::identity(app.state::<Launcher>()));
         r.card("Identity and friends");
         r.add(note(
-            "Your identity follows you between servers that share friends: friends you make on one show up on the others. It also signs you in to your accounts on a new PC.",
+            crate::locale::text("Your identity follows you between servers that share friends: friends you make on one show up on the others. It also signs you in to your accounts on a new PC."),
         ));
         let short = st(&id, "short");
         if !short.is_empty() {
-            r.add(item(format!("Your identity {short}"), "").button(super::b("export-identity", "Copy to move it to another PC").kind("fix")));
+            r.add(item(format!("Your identity {short}"), "").button(super::b("export-identity", crate::locale::text("Copy to move it to another PC")).kind("fix")));
         } else if !st(&id, "error").is_empty() {
             r.add(bad(format!("Your identity can't be read: {}", st(&id, "error"))));
         } else {
-            r.add(note("None yet: it's made when you join a server that supports it."));
+            r.add(note(crate::locale::text("None yet: it's made when you join a server that supports it.")));
         }
         r.add(note(
-            "On a new PC, import your identity before you connect to a server: connecting first makes a new identity, and a new account under another name.",
+            crate::locale::text("On a new PC, import your identity before you connect to a server: connecting first makes a new identity, and a new account under another name."),
         ));
         r.add(
-            field("import", "Import", self.import_text.clone())
+            field("import", crate::locale::text("Import"), self.import_text.clone())
                 .placeholder("5th-echelon-identity:v1:…")
                 .secret()
-                .button(super::b("import", "Use this identity").enabled(!self.import_text.trim().is_empty() && self.confirm.is_none())),
+                .button(super::b("import", crate::locale::text("Use this identity")).enabled(!self.import_text.trim().is_empty() && self.confirm.is_none())),
         );
         if let Some(e) = &self.import_error {
             r.add(bad(e.clone()));
@@ -847,7 +849,7 @@ impl SettingsPage {
             r.add(warn(format!(
                 "This replaces {current}.{linked} Accounts made with it can only be signed in to with it: if you'll want them, copy it first. A copy of it stays in the launcher's folder."
             )));
-            r.add(buttons(vec![super::b("import-confirmed", "Replace it").kind("danger"), super::b("cancel", "Cancel")]));
+            r.add(buttons(vec![super::b("import-confirmed", crate::locale::text("Replace it")).kind("danger"), super::b("cancel", crate::locale::text("Cancel"))]));
         }
         r.add(rule());
         // The community network's shows as the box's placeholder (players never see its
@@ -857,14 +859,14 @@ impl SettingsPage {
         let shown = if community { String::new() } else { saved.clone() };
         let typed = self.directory.clone().unwrap_or_else(|| shown.clone());
         r.add(
-            field("directory", "Server directory", typed.clone())
-                .placeholder(if community { "The community network" } else { "https://coordinator.example.com" })
-                .button(super::b("save-directory", "Save").enabled(typed != shown && !typed.trim().is_empty())),
+            field("directory", crate::locale::text("Server directory"), typed.clone())
+                .placeholder(if community { crate::locale::text("The community network") } else { "https://coordinator.example.com" })
+                .button(super::b("save-directory", crate::locale::text("Save")).enabled(typed != shown && !typed.trim().is_empty())),
         );
         if let Some(e) = &self.directory_error {
             r.add(bad(e.clone()));
         }
-        r.add(note("The servers to choose from: the community network unless you join another network. Empty: none."));
+        r.add(note(crate::locale::text("The servers to choose from: the community network unless you join another network. Empty: none.")));
     }
 
     pub(crate) fn save(&mut self, v: &Value, r: &mut Rows) {
@@ -879,18 +881,18 @@ impl SettingsPage {
         // done with it. Bringing another in is a card of its own (five buttons in one row ran off
         // the card).
         if bo(s, "missing") {
-            r.add(item("No save yet", "Play makes a rank 5 one, or bring one in below."));
+            r.add(item(crate::locale::text("No save yet"), crate::locale::text("Play makes a rank 5 one, or bring one in below.")));
         } else {
-            r.add(item("Last saved", st(s, "saved")));
+            r.add(item(crate::locale::text("Last saved"), st(s, "saved")));
             let progress = st(s, "progress");
             if !progress.is_empty() {
-                r.add(item("Progress", progress));
+                r.add(item(crate::locale::text("Progress"), progress));
             }
             let backups = num(s, "backups") as u64;
             r.add(item(
-                "Backups",
+                crate::locale::text("Backups"),
                 match backups {
-                    0 => "None yet: one's made before anything replaces it".to_string(),
+                    0 => crate::locale::text("None yet: one's made before anything replaces it").to_string(),
                     1 => format!("1, made {}", st(s, "last_backup")),
                     n => format!("{n}, the latest {}", st(s, "last_backup")),
                 },
@@ -899,25 +901,25 @@ impl SettingsPage {
         r.add(note(st(s, "path")));
         let mut row = Vec::new();
         if !bo(s, "missing") {
-            row.push(super::b("act:backup-save", "Back up now"));
+            row.push(super::b("act:backup-save", crate::locale::text("Back up now")));
         }
-        row.push(super::b("act:open-save-folder", "Open folder"));
+        row.push(super::b("act:open-save-folder", crate::locale::text("Open folder")));
         r.add(buttons(row));
 
-        r.card("Bring in another save");
+        r.card(crate::locale::text("Bring in another save"));
         r.add(note(
-            "Yours from Ubisoft Connect, a save file, or a new one at rank 5. The current save is backed up first.",
+            crate::locale::text("Yours from Ubisoft Connect, a save file, or a new one at rank 5. The current save is backed up first."),
         ));
         let mut row = Vec::new();
         if !st(s, "ubisoft").is_empty() {
-            row.push(super::b("act:import-ubisoft", "From Ubisoft Connect"));
+            row.push(super::b("act:import-ubisoft", crate::locale::text("From Ubisoft Connect")));
         }
-        row.push(super::b("act:import-save", "A save file…"));
-        row.push(super::b("ask-new-save", "New rank 5 save…"));
+        row.push(super::b("act:import-save", crate::locale::text("A save file…")));
+        row.push(super::b("ask-new-save", crate::locale::text("New rank 5 save…")));
         r.add(buttons(row));
         if self.confirm == Some("new-save") {
-            r.add(warn("Replace your save with a new rank 5 one? The current save is backed up first."));
-            r.add(buttons(vec![super::b("new-save", "Replace").kind("danger"), super::b("cancel", "Cancel")]));
+            r.add(warn(crate::locale::text("Replace your save with a new rank 5 one? The current save is backed up first.")));
+            r.add(buttons(vec![super::b("new-save", crate::locale::text("Replace")).kind("danger"), super::b("cancel", crate::locale::text("Cancel"))]));
         }
     }
 
@@ -930,17 +932,17 @@ impl SettingsPage {
         }
         let mut row = Vec::new();
         if bo(c, "can_install") {
-            row.push(super::b("act:install", "Install"));
+            row.push(super::b("act:install", crate::locale::text("Install")));
         }
         if bo(c, "can_uninstall") {
-            row.push(super::b("ask-uninstall", "Uninstall…"));
+            row.push(super::b("ask-uninstall", crate::locale::text("Uninstall…")));
         }
         if !row.is_empty() {
             r.add(buttons(row));
         }
         if self.confirm == Some("uninstall") {
-            r.add(warn("Put the game's own online DLL back? The game then won't connect to 5th Echelon servers. Your 5th Echelon settings, accounts, saves and identity stay on this PC, so Install brings it all back."));
-            r.add(buttons(vec![super::b("uninstall", "Uninstall").kind("danger"), super::b("cancel", "Cancel")]));
+            r.add(warn(crate::locale::text("Put the game's own online DLL back? The game then won't connect to 5th Echelon servers. Your 5th Echelon settings, accounts, saves and identity stay on this PC, so Install brings it all back.")));
+            r.add(buttons(vec![super::b("uninstall", crate::locale::text("Uninstall")).kind("danger"), super::b("cancel", crate::locale::text("Cancel"))]));
         }
     }
 
@@ -973,21 +975,21 @@ impl SettingsPage {
         let docs = crate::docs_shots::as_windows();
         let windows = cfg!(target_os = "windows") || docs;
         r.add(note(if windows {
-            "Start the launcher when you sign in to Windows, so friends and invitations reach you: minimised, or in the tray (no window until you click its icon). Windows' Startup apps can turn it off too."
+            crate::locale::text("Start the launcher when you sign in to Windows, so friends and invitations reach you: minimised, or in the tray (no window until you click its icon). Windows' Startup apps can turn it off too.")
         } else {
-            "Start the launcher when you sign in, minimised, so friends and invitations reach you."
+            crate::locale::text("Start the launcher when you sign in, minimised, so friends and invitations reach you.")
         }));
         let how = if docs { Some(launcher::autostart::Start::Tray) } else { launcher::autostart::how() };
         r.add(switch(
             "start_with_system",
-            if windows { "Start with Windows" } else { "Start when I sign in" },
+            if windows { crate::locale::text("Start with Windows") } else { crate::locale::text("Start when I sign in") },
             how.is_some(),
         ));
         if let (Some(how), true) = (how, launcher::autostart::TRAY_HERE || docs) {
             r.add(segments(
                 "start_how",
                 "",
-                &[("minimised".into(), "Minimised".into()), ("tray".into(), "In the tray".into())],
+                &[("minimised".into(), crate::locale::text("Minimised").into()), ("tray".into(), crate::locale::text("In the tray").into())],
                 match how {
                     launcher::autostart::Start::Minimised => "minimised",
                     launcher::autostart::Start::Tray => "tray",
@@ -997,9 +999,9 @@ impl SettingsPage {
         if let Some(why) = &self.autostart_failed {
             r.add(warn(format!("Couldn't change it: {why}")));
         }
-        r.card("Size");
+        r.card(crate::locale::text("Size"));
         r.add(note(
-            "The launcher scales with its window: resize it, maximise it, or go full screen. Make everything bigger or smaller here; Reset puts it back.",
+            crate::locale::text("The launcher scales with its window: resize it, maximise it, or go full screen. Make everything bigger or smaller here; Reset puts it back."),
         ));
         let (min, max) = (launcher::prefs::clamp(0.0), launcher::prefs::clamp(9.0));
         let mut row = vec![
@@ -1007,40 +1009,40 @@ impl SettingsPage {
             super::b("bigger", "+").enabled(self.size < max - 0.01),
         ];
         if (self.size - 1.0).abs() > 0.01 {
-            row.push(super::b("size-reset", "Reset"));
+            row.push(super::b("size-reset", crate::locale::text("Reset")));
         }
-        row.push(super::b("fullscreen", "Full screen (F11)"));
+        row.push(super::b("fullscreen", crate::locale::text("Full screen (F11)")));
         r.add(bold(format!("{} %", (self.size * 100.0).round())));
         r.add(buttons(row));
     }
 
     fn feedback(&mut self, v: &Value, r: &mut Rows) {
         if v.get("game").is_some_and(|g| !g.is_null()) {
-            r.card("While you play");
-            r.add(note("The game sends the server it's signed in to its warnings, errors and network events as they happen, and what it's doing (the game session it's in, its checkpoint saves, which of 5th Echelon's fixes went in and what they did), so the server's admins can see why a join, a connection or a mission failed. If the game crashed or froze, it says where in the game's code (and what it was doing) when it next starts, so crashes can be fixed even when nobody sends a report. Your PC's name, your user folder and your internet address are hidden first."));
-            r.add(switch("send_diagnostics", "Send the game's diagnostics to the server", bo(v, "send_diagnostics")));
-            r.add(note("With it on, when the server sees a problem in your game (a join that failed, your connection dropping, the game restarting in a match), it can also ask for the 15 minutes of the game's log before it, at most once an hour (never the whole log), private details hidden the same way."));
+            r.card(crate::locale::text("While you play"));
+            r.add(note(crate::locale::text("The game sends the server it's signed in to its warnings, errors and network events as they happen, and what it's doing (the game session it's in, its checkpoint saves, which of 5th Echelon's fixes went in and what they did), so the server's admins can see why a join, a connection or a mission failed. If the game crashed or froze, it says where in the game's code (and what it was doing) when it next starts, so crashes can be fixed even when nobody sends a report. Your PC's name, your user folder and your internet address are hidden first.")));
+            r.add(switch("send_diagnostics", crate::locale::text("Send the game's diagnostics to the server"), bo(v, "send_diagnostics")));
+            r.add(note(crate::locale::text("With it on, when the server sees a problem in your game (a join that failed, your connection dropping, the game restarting in a match), it can also ask for the 15 minutes of the game's log before it, at most once an hour (never the whole log), private details hidden the same way.")));
         }
-        r.card("After a game");
-        r.add(note("When something goes wrong in a game (a join that fails, a crash), and now and then otherwise, the launcher asks how it went once the game closes. Your answer goes to the server's admins, with your logs if you agree: your PC's name, your user folder and your internet address are hidden first."));
-        r.add(switch("ask_feedback", "Ask me how my games went", bo(v, "ask_feedback")));
-        r.card("Report a problem");
-        r.add(note("Something wrong now? Tell the admins of the server you play on, with your logs."));
-        r.add(buttons(vec![super::b("send-feedback", "Send feedback")]));
-        r.card("Your reports");
-        r.add(note("What you sent, and what the admins replied."));
+        r.card(crate::locale::text("After a game"));
+        r.add(note(crate::locale::text("When something goes wrong in a game (a join that fails, a crash), and now and then otherwise, the launcher asks how it went once the game closes. Your answer goes to the server's admins, with your logs if you agree: your PC's name, your user folder and your internet address are hidden first.")));
+        r.add(switch("ask_feedback", crate::locale::text("Ask me how my games went"), bo(v, "ask_feedback")));
+        r.card(crate::locale::text("Report a problem"));
+        r.add(note(crate::locale::text("Something wrong now? Tell the admins of the server you play on, with your logs.")));
+        r.add(buttons(vec![super::b("send-feedback", crate::locale::text("Send feedback"))]));
+        r.card(crate::locale::text("Your reports"));
+        r.add(note(crate::locale::text("What you sent, and what the admins replied.")));
         if self.reports.is_none() {
             self.reports = Some(crate::settings::my_reports().map(|o| o.map(|list| list.iter().map(json).collect())));
         }
         match self.reports.as_ref() {
             Some(Ok(None)) => {
-                r.add(note("Connect to a server first: your reports are read with the identity made then."));
+                r.add(note(crate::locale::text("Connect to a server first: your reports are read with the identity made then.")));
             }
             Some(Err(e)) => {
                 r.add(note(e.clone()));
             }
             Some(Ok(Some(list))) if list.is_empty() => {
-                r.add(note("None yet."));
+                r.add(note(crate::locale::text("None yet.")));
             }
             Some(Ok(Some(list))) => {
                 for rep in list {
@@ -1054,16 +1056,16 @@ impl SettingsPage {
             }
             None => {}
         }
-        r.add(buttons(vec![super::b("reports", "Check again").kind("link")]));
+        r.add(buttons(vec![super::b("reports", crate::locale::text("Check again")).kind("link")]));
     }
 
     /// Beta testing (0.5.7): the betas, asking to join, and beta mode.
     fn beta(&mut self, app: &AppHandle, r: &mut Rows) {
         r.card("Beta testing");
-        r.add(note("Help test what's coming before it's released. Builds are unfinished and may crash; while beta mode is on the game's logs go to the admins after every game; the beta's files and its test server's address are not to be shared. Leaving is one click, and Back to normal play puts the game's own files back."));
+        r.add(note(crate::locale::text("Help test what's coming before it's released. Builds are unfinished and may crash; while beta mode is on the game's logs go to the admins after every game; the beta's files and its test server's address are not to be shared. Leaving is one click, and Back to normal play puts the game's own files back.")));
         // Beta mode, when it's on.
         if let Some(s) = crate::settings::beta_mode(app).filter(|s| s.phase == "on") {
-            r.card("Beta mode is on");
+            r.card(crate::locale::text("Beta mode is on"));
             r.add(item(format!("{} build {}", s.programme, s.build), format!("Plays on its test server, {}", s.domain)));
             let server = app
                 .state::<Launcher>()
@@ -1074,9 +1076,9 @@ impl SettingsPage {
                 .unwrap_or_default();
             if let Some((why, movable)) = app.state::<Launcher>().lock().game.as_ref().and_then(|g| launcher::beta::before_play(&g.dir, &server)) {
                 r.add(warn(why));
-                r.add_if(!movable.is_empty(), || buttons(vec![super::b("beta:aside", "Move the mods aside")]));
+                r.add_if(!movable.is_empty(), || buttons(vec![super::b("beta:aside", crate::locale::text("Move the mods aside"))]));
             }
-            r.add(buttons(vec![super::b("beta:off", "Back to normal play").kind("primary")]));
+            r.add(buttons(vec![super::b("beta:off", crate::locale::text("Back to normal play")).kind("primary")]));
         }
         if self.beta.is_none() {
             self.beta = Some(crate::settings::beta_status());
@@ -1088,7 +1090,7 @@ impl SettingsPage {
             }
             Some(Ok(status)) if status.programmes.is_empty() => {
                 app.state::<crate::beta_watch::BetaWatch>().shown(app, status);
-                r.add(note("No beta is taking requests now."));
+                r.add(note(crate::locale::text("No beta is taking requests now.")));
             }
             Some(Ok(status)) => {
                 // Seen here: Settings' dot goes, and the Play screen hears of a request sent.
@@ -1100,25 +1102,25 @@ impl SettingsPage {
                     r.add_if(!standing.is_empty(), || bold(standing.clone()));
                     let mut row = Vec::new();
                     if p.active() && crate::settings::beta_mode(app).is_none_or(|s| s.programme != p.id || s.phase != "on") {
-                        row.push(super::b(format!("beta:on:{}", p.id), "Turn on beta mode").kind("primary"));
+                        row.push(super::b(format!("beta:on:{}", p.id), crate::locale::text("Turn on beta mode")).kind("primary"));
                     }
                     if p.may_ask(now) && self.beta_form.as_ref().is_none_or(|(id, _)| *id != p.id) {
-                        row.push(super::b(format!("beta:ask:{}", p.id), "Ask to join").kind("primary"));
+                        row.push(super::b(format!("beta:ask:{}", p.id), crate::locale::text("Ask to join")).kind("primary"));
                     }
                     if p.request.as_ref().is_some_and(|q| q.state == "offered") {
-                        row.push(super::b(format!("beta:accept:{}", p.id), "Take the place").kind("primary"));
+                        row.push(super::b(format!("beta:accept:{}", p.id), crate::locale::text("Take the place")).kind("primary"));
                     }
                     if p.request.as_ref().is_some_and(|q| matches!(q.state.as_str(), "pending" | "waiting" | "offered")) {
-                        row.push(super::b(format!("beta:withdraw:{}", p.id), "Withdraw my request"));
+                        row.push(super::b(format!("beta:withdraw:{}", p.id), crate::locale::text("Withdraw my request")));
                     }
                     if p.member.as_ref().is_some_and(|m| matches!(m.state.as_str(), "active" | "paused")) {
-                        row.push(super::b(format!("beta:leave:{}", p.id), "Leave this beta").kind("link"));
+                        row.push(super::b(format!("beta:leave:{}", p.id), crate::locale::text("Leave this beta")).kind("link"));
                     }
                     r.add_if(!row.is_empty(), || buttons(row));
                     // BP12: playtests to come, in this PC's time, answered here.
                     if p.active() && !p.playtests.is_empty() {
                         let clock = ::setup::clock::Clock::local();
-                        r.add(bold("Playtests"));
+                        r.add(bold(crate::locale::text("Playtests")));
                         for pt in &p.playtests {
                             // A week or more away: the date, not just a weekday.
                             let at = if pt.starts_at - now < 6 * 86_400 {
@@ -1136,15 +1138,15 @@ impl SettingsPage {
                             if pt.now {
                                 let on = crate::settings::beta_mode(app).is_some_and(|s| s.programme == p.id && s.phase == "on");
                                 if on {
-                                    r.add(note("Beta mode is on: press Play to join the playtest."));
+                                    r.add(note(crate::locale::text("Beta mode is on: press Play to join the playtest.")));
                                 } else {
                                     r.add(buttons(vec![
-                                        super::b(format!("beta:on:{}", p.id), "Join the playtest (turns on beta mode)").kind("primary")
+                                        super::b(format!("beta:on:{}", p.id), crate::locale::text("Join the playtest (turns on beta mode)")).kind("primary")
                                     ]));
                                 }
                             } else {
                                 r.add(buttons(
-                                    [("coming", "Coming"), ("maybe", "Maybe"), ("cant", "Can't")]
+                                    [("coming", crate::locale::text("Coming")), ("maybe", crate::locale::text("Maybe")), ("cant", crate::locale::text("Can't"))]
                                         .into_iter()
                                         .map(|(id, label)| {
                                             let b = super::b(format!("beta:rsvp-{id}:{}:{}", p.id, pt.id), label);
@@ -1172,12 +1174,12 @@ impl SettingsPage {
                             }
                         }
                         if !t.checklist.is_empty() {
-                            r.add(bold("What to test"));
+                            r.add(bold(crate::locale::text("What to test")));
                             for item in &t.checklist {
                                 let mine = item.mine.as_deref().unwrap_or("not answered");
                                 r.add(text(format!("{} ({mine})", item.item)));
                                 r.add(buttons(
-                                    [("works", "Works"), ("broken", "Broken"), ("untried", "Didn't try")]
+                                    [("works", crate::locale::text("Works")), ("broken", crate::locale::text("Broken")), ("untried", crate::locale::text("Didn't try"))]
                                         .into_iter()
                                         .map(|(id, label)| {
                                             let b = super::b(format!("beta:check-{id}:{}:{}", p.id, item.id), label);
@@ -1194,12 +1196,12 @@ impl SettingsPage {
                         for l in &t.linked {
                             r.add(note(format!("Your report \"{}\" is the known issue \"{}\" ({}).", l.text, l.issue, l.status)));
                         }
-                        r.add(switch(format!("beta:badge:{}", p.id), "Show a TESTER tag by my name in chat", t.badge));
+                        r.add(switch(format!("beta:badge:{}", p.id), crate::locale::text("Show a TESTER tag by my name in chat"), t.badge));
                         if t.lead {
-                            r.add(field("beta:new-issue", "Lead tester: a known issue to add", self.beta_new_issue.clone()));
-                            r.add(buttons(vec![super::b(format!("beta:add-issue:{}", p.id), "Add the known issue")]));
-                            r.add(field("beta:new-item", "Lead tester: something to test on this build", self.beta_new_item.clone()));
-                            r.add(buttons(vec![super::b(format!("beta:add-item:{}", p.id), "Add to what to test")]));
+                            r.add(field("beta:new-issue", crate::locale::text("Lead tester: a known issue to add"), self.beta_new_issue.clone()));
+                            r.add(buttons(vec![super::b(format!("beta:add-issue:{}", p.id), crate::locale::text("Add the known issue"))]));
+                            r.add(field("beta:new-item", crate::locale::text("Lead tester: something to test on this build"), self.beta_new_item.clone()));
+                            r.add(buttons(vec![super::b(format!("beta:add-item:{}", p.id), crate::locale::text("Add to what to test"))]));
                         }
                     }
                     // A member's feedback (BP7): to the beta's admins, with the build in place.
@@ -1209,49 +1211,49 @@ impl SettingsPage {
                             "beta:feedback",
                             &match build {
                                 Some(b) => format!("Feedback on build {b}: what you found, what broke, what you'd change"),
-                                None => "Feedback: what you found, what broke, what you'd change".to_string(),
+                                None => crate::locale::text("Feedback: what you found, what broke, what you'd change").to_string(),
                             },
                             self.beta_feedback.clone(),
                         ));
-                        r.add(buttons(vec![super::b(format!("beta:feedback-send:{}", p.id), "Send feedback")]));
-                        r.add(note("Your game's log goes with every game in beta mode already. The admins answer in Support."));
+                        r.add(buttons(vec![super::b(format!("beta:feedback-send:{}", p.id), crate::locale::text("Send feedback"))]));
+                        r.add(note(crate::locale::text("Your game's log goes with every game in beta mode already. The admins answer in Support.")));
                     }
                     if let Some((_, a)) = self.beta_form.as_ref().filter(|(id, _)| *id == p.id) {
-                        r.add(area("beta:why", "Why you'd like to test (at most 500 characters)", a.why.clone()));
+                        r.add(area("beta:why", crate::locale::text("Why you'd like to test (at most 500 characters)"), a.why.clone()));
                         r.add(choice(
                             "beta:dx",
-                            "Which DirectX you play",
+                            crate::locale::text("Which DirectX you play"),
                             &[("dx11".into(), "DirectX 11".into()), ("dx9".into(), "DirectX 9".into())],
                             &a.dx,
                         ));
                         r.add(choice(
                             "beta:os",
-                            "Your system",
-                            &[("windows".into(), "Windows".into()), ("linux".into(), "Linux or Steam Deck (Proton)".into())],
+                            crate::locale::text("Your system"),
+                            &[("windows".into(), "Windows".into()), ("linux".into(), crate::locale::text("Linux or Steam Deck (Proton)").into())],
                             &a.os,
                         ));
-                        r.add(field("beta:region", "Your region (optional)", a.region.clone()));
-                        r.add(note("When you usually play:"));
+                        r.add(field("beta:region", crate::locale::text("Your region (optional)"), a.region.clone()));
+                        r.add(note(crate::locale::text("When you usually play:")));
                         for (id, label) in ::setup::beta::TIMES {
                             r.add(switch(format!("beta:time:{id}"), label, a.times.iter().any(|t| t == id)));
                         }
-                        r.add(field("beta:contact", "A contact, e.g. your Discord name (optional)", a.contact.clone()));
-                        r.add(switch("beta:credit", "Thank me by name in What's new", a.credit));
+                        r.add(field("beta:contact", crate::locale::text("A contact, e.g. your Discord name (optional)"), a.contact.clone()));
+                        r.add(switch("beta:credit", crate::locale::text("Thank me by name in What's new"), a.credit));
                         r.add(switch(
                             "beta:terms",
-                            "I agree: unfinished builds, logs sent after each game, files and address kept private",
+                            crate::locale::text("I agree: unfinished builds, logs sent after each game, files and address kept private"),
                             a.terms,
                         ));
                         r.add(buttons(vec![
-                            super::b("beta:send", "Send my request").kind("primary").enabled(a.check().is_ok()),
-                            super::b("beta:cancel", "Cancel").kind("link"),
+                            super::b("beta:send", crate::locale::text("Send my request")).kind("primary").enabled(a.check().is_ok()),
+                            super::b("beta:cancel", crate::locale::text("Cancel")).kind("link"),
                         ]));
                     }
                 }
             }
             None => {}
         }
-        r.add(buttons(vec![super::b("beta:refresh", "Check again").kind("link")]));
+        r.add(buttons(vec![super::b("beta:refresh", crate::locale::text("Check again")).kind("link")]));
     }
 
     pub(crate) fn about(&mut self, v: &Value, r: &mut Rows) {
@@ -1264,76 +1266,76 @@ impl SettingsPage {
         };
         r.out().add(
             super::about(
-                "Splinter Cell: Blacklist · online again",
+                crate::locale::text("Splinter Cell: Blacklist · online again"),
                 st(v, "product"),
                 st(v, "release"),
                 status,
                 tone,
-                "Free servers and launcher that bring back Splinter Cell: Blacklist's online play: Spies vs Mercs and co-op, kept running by its players.",
+                crate::locale::text("Free servers and launcher that bring back Splinter Cell: Blacklist's online play: Spies vs Mercs and co-op, kept running by its players."),
             )
             .buttons(vec![
-                super::b("check-update", "Check for updates"),
-                super::b("whats-new", "What's new"),
-                super::b("source", "Source on GitHub").kind("link"),
-                super::b("releases", "Release notes").kind("link"),
+                super::b("check-update", crate::locale::text("Check for updates")),
+                super::b("whats-new", crate::locale::text("What's new")),
+                super::b("source", crate::locale::text("Source on GitHub")).kind("link"),
+                super::b("releases", crate::locale::text("Release notes")).kind("link"),
             ]),
         );
         r.card("");
-        r.add(caps("Developed by"));
+        r.add(caps(crate::locale::text("Developed by")));
         r.add(
             person(
                 "jdevwebb",
                 "JDevWebb",
-                "Builds the launcher, the servers and the game client, and runs the community network.",
+                crate::locale::text("Builds the launcher, the servers and the game client, and runs the community network."),
                 76.0,
                 true,
             )
             .buttons(vec![
                 super::b("profile", "github.com/JDevWebb").kind("link"),
-                super::b("revivals", "Other game revivals").kind("link"),
+                super::b("revivals", crate::locale::text("Other game revivals")).kind("link"),
             ]),
         );
         r.card("");
-        r.add(caps("Built on the shoulders of").tone("accent"));
+        r.add(caps(crate::locale::text("Built on the shoulders of")).tone("accent"));
         let mut unixoide = person(
             "U",
             "unixoide",
-            "5th Echelon is where this began: unixoide reverse-engineered Blacklist's online services and wrote the original server, launcher and game hook. Everything here, the matchmaking, the relays and the fixes, stands on that work.",
+            crate::locale::text("5th Echelon is where this began: unixoide reverse-engineered Blacklist's online services and wrote the original server, launcher and game hook. Everything here, the matchmaking, the relays and the fixes, stands on that work."),
             64.0,
             false,
         )
-        .sub("· creator of 5th Echelon")
+        .sub(crate::locale::text("· creator of 5th Echelon"))
         .button(super::b("upstream", "github.com/unixoide/5th-echelon").kind("link"));
-        unixoide.placeholder = "Upstream's code keeps its authors' rights (see the licence)".into();
+        unixoide.placeholder = crate::locale::text("Upstream's code keeps its authors' rights (see the licence)").into();
         r.add(unixoide);
         r.card("");
-        r.add(caps("Contributors"));
+        r.add(caps(crate::locale::text("Contributors")));
         let mut mpw = person(
             "MW",
             "Matthias Walther",
-            "Host migration, so a match carries on when its host leaves; in-match chat that reaches every player; quick start straight into Spies vs Mercs or Co-op; a fix for the crash on the way back to the lobby; and much of the Linux and Steam Deck support.",
+            crate::locale::text("Host migration, so a match carries on when its host leaves; in-match chat that reaches every player; quick start straight into Spies vs Mercs or Co-op; a fix for the crash on the way back to the lobby; and much of the Linux and Steam Deck support."),
             56.0,
             false,
         )
         .sub("(MPW1412)")
         .button(super::b("mpw", "github.com/MPW1412").kind("link"));
-        mpw.options = vec!["Active contributor".into()];
+        mpw.options = vec![crate::locale::text("Active contributor").into()];
         r.add(mpw);
         r.add(rule());
-        r.add(note("And every player who reports a problem, sends a log or tests a release."));
+        r.add(note(crate::locale::text("And every player who reports a problem, sends a log or tests a release.")));
         r.out().add(
             support(
-                "Support the community servers",
-                "5th Echelon Enhanced is free, and always will be. If you'd like to, you can chip in towards hosting the community servers, about US$50 a month. It's entirely optional: there are no perks, and any amount is appreciated.",
+                crate::locale::text("Support the community servers"),
+                crate::locale::text("5th Echelon Enhanced is free, and always will be. If you'd like to, you can chip in towards hosting the community servers, about US$50 a month. It's entirely optional: there are no perks, and any amount is appreciated."),
                 "ko-fi.com/jdevwebb",
-                "A matchmaking server in Canada, and relays in Germany, Canada, California, Chile, Singapore and Australia.",
+                crate::locale::text("A matchmaking server in Canada, and relays in Germany, Canada, California, Chile, Singapore and Australia."),
                 true,
             )
-            .button(super::b(super::KOFI_ID, "Support on Ko-fi").kind("primary")),
+            .button(super::b(super::KOFI_ID, crate::locale::text("Support on Ko-fi")).kind("primary")),
         );
         r.out();
         r.add(super::made_with_slint(
-            "Free, and provided as is, without warranty of any kind. Not affiliated with or endorsed by Ubisoft. The launcher is made with Slint (slint.dev), under its royalty-free licence; its type is IBM Plex (SIL Open Font License). Every library it uses and its licence is listed in THIRD-PARTY-NOTICES.txt, with each release's downloads.",
+            crate::locale::text("Free, and provided as is, without warranty of any kind. Not affiliated with or endorsed by Ubisoft. The launcher is made with Slint (slint.dev), under its royalty-free licence; its type is IBM Plex (SIL Open Font License). Every library it uses and its licence is listed in THIRD-PARTY-NOTICES.txt, with each release's downloads."),
         ));
     }
 }
@@ -1341,11 +1343,11 @@ impl SettingsPage {
 fn notifications(v: &Value, r: &mut Rows) {
     let Some(n) = v.get("notifications").and_then(Value::as_array) else { return };
     let toasts = pairs(arr(v, "toasts"));
-    r.card("Chat in the game");
+    r.card(crate::locale::text("Chat in the game"));
     r.add(note(
-        "When a chat message pops up in the corner of the game. Messages that name you (@name) count as mentions. Invitations and friend requests always pop up.",
+        crate::locale::text("When a chat message pops up in the corner of the game. Messages that name you (@name) count as mentions. Invitations and friend requests always pop up."),
     ));
-    for (i, (key, label)) in [("notify_global", "Global"), ("notify_lobby", "Lobby"), ("notify_direct", "Messages from friends")]
+    for (i, (key, label)) in [("notify_global", crate::locale::text("Global")), ("notify_lobby", crate::locale::text("Lobby")), ("notify_direct", crate::locale::text("Messages from friends"))]
         .into_iter()
         .enumerate()
     {
@@ -1362,14 +1364,14 @@ fn advanced(v: &Value, r: &mut Rows) {
         return;
     }
     let all = bo(v, "hooks_all");
-    r.card("Hooks");
-    r.add(note("Which parts of the game the client patches. Leave these alone unless you're debugging."));
-    r.add(switch("hooks_all", "All hooks", all));
+    r.card(crate::locale::text("Hooks"));
+    r.add(note(crate::locale::text("Which parts of the game the client patches. Leave these alone unless you're debugging.")));
+    r.add(switch("hooks_all", crate::locale::text("All hooks"), all));
     for h in arr(v, "hooks") {
         if let (Some(id), Some(label), Some(on)) = (h.get(0).and_then(Value::as_str), h.get(1).and_then(Value::as_str), h.get(2).and_then(Value::as_bool)) {
             r.add(switch(format!("hook:{id}"), label, on).enabled(!all));
         }
     }
     r.add(note("For working out why two copies of the game refuse each other (\"a different version of the game\"): the game writes what its data version is made of to bl-dataversion.txt in its folder. Off, the file is deleted."));
-    r.add(switch("log_data_version", "Write the game's data version (bl-dataversion.txt)", bo(v, "log_data_version")));
+    r.add(switch("log_data_version", crate::locale::text("Write the game's data version (bl-dataversion.txt)"), bo(v, "log_data_version")));
 }

@@ -822,7 +822,7 @@ export component Page inherits Rectangle {
                 spacing: 2px;
                 alignment: start;
                 Caps { text: root.kicker.to-uppercase(); color: Theme.accent; }
-                Text { text: root.title.to-uppercase(); font-family: Type.cond; font-weight: 700; font-size: Layout.compact ? 23px : 27px; color: Theme.fg; wrap: word-wrap; }
+                Text { text: root.title.to-uppercase(); font-family: Type.cond; font-weight: 700; font-size: root.title == "Налаштування" ? (Layout.compact ? 19px : 21px) : (Layout.compact ? 23px : 27px); color: Theme.fg; wrap: word-wrap; }
                 Rectangle { height: 12px; }
                 for s[i] in sections: Rectangle {
                     height: 40px;
