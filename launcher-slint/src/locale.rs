@@ -381,6 +381,96 @@ pub fn text(source: &str) -> &str {
         "Host a server" => "Створити сервер",
         "Servers" => "Сервери",
         "A block of a player with a 5th Echelon identity holds on every server that shares friends, when you have one too." => "Якщо ви обоє маєте ідентифікатор 5th Echelon, блокування гравця діє на всіх серверах зі спільним списком друзів.",
+        "Briefings" => "Брифінги",
+        "Roadmap" => "План розвитку",
+        "What's being built" => "У розробці",
+        "From your server" => "З вашого сервера",
+        "No briefings" => "Немає брифінгів",
+        "This server hasn't any news right now." => "Наразі на цьому сервері немає новин.",
+        "Reading" => "Завантаження",
+        "Read" => "Прочитати",
+        "Choose a server first: its news shows here." => "Спочатку виберіть сервер: тут відображатимуться його новини.",
+        "What's being built for 5th Echelon Enhanced, and what's next." => "Що зараз розробляється для 5th Echelon Enhanced і що заплановано далі.",
+        " This is the roadmap as last read." => " Це остання завантажена версія плану розвитку.",
+        "Nothing here yet." => "Тут ще нічого немає.",
+        "Suggest a feature or improvement" => "Запропонувати функцію або покращення",
+        "It goes to the project's admins, with your name and server. You'll see their answer below." => "Пропозицію отримають адміністратори проєкту разом із вашим ім’ям та сервером. Їхню відповідь ви побачите нижче.",
+        "Connect to a server first: suggestions are signed with the identity the launcher makes then." => "Спочатку підключіться до сервера: пропозиції підписуються створеним тоді ідентифікатором.",
+        "Title" => "Заголовок",
+        "In a few words" => "Коротко",
+        "Details" => "Подробиці",
+        "What would you like, and what would it help with?" => "Що ви хотіли б змінити та чим це допоможе?",
+        "Send" => "Надіслати",
+        "Sent: it's in the activity bar, and below once the admins have it." => "Надіслано: статус відображається на панелі активності, а пропозиція з’явиться нижче після отримання адміністраторами.",
+        "Your suggestions" => "Ваші пропозиції",
+        "None yet. What you send shows here, with the admins' answer." => "Ще немає. Тут відображатимуться ваші пропозиції та відповіді адміністраторів.",
+        "Intel" => "Новини",
+        "Connect to a server first: your messages are signed with the identity the launcher makes then." => "Спочатку підключіться до сервера: повідомлення підписуються створеним тоді ідентифікатором.",
+        "Reading your conversation…" => "Завантаження розмови…",
+        "Nothing yet. Say what went wrong: when, on which server, and what you saw. Ticking the logs below helps the admins find it." => "Поки нічого немає. Опишіть проблему: коли, на якому сервері та що саме сталося. Позначте журнали нижче, щоб допомогти адміністраторам знайти причину.",
+        "Your conversation" => "Ваша розмова",
+        "The admins marked this solved. Write again if it isn't, and it opens again." => "Адміністратори позначили проблему вирішеною. Якщо це не так, напишіть знову, щоб відновити звернення.",
+        "Message" => "Повідомлення",
+        "What went wrong, when, and on which server?" => "Що сталося, коли та на якому сервері?",
+        "The game's log (its last part, and the one before)" => "Журнал гри (остання та попередня частини)",
+        "The launcher's log" => "Журнал лаунчера",
+        "Your PC's name, your user folder and your internet address are hidden in them first." => "Ім’я ПК, папка користувача та IP-адреса попередньо приховуються.",
+        "Sending…" => "Надсилання…",
+        "Something went wrong?" => "Щось пішло не так?",
+        "The report goes to your server's admins, with the game's and the launcher's logs; the checks are the Play screen's Status." => "Звіт отримають адміністратори вашого сервера разом із журналами гри та лаунчера. Перевірки доступні в розділі «Стан» на екрані «Грати».",
+        "Send a report with the logs" => "Надіслати звіт із журналами",
+        "Run all checks" => "Запустити всі перевірки",
+        "Field manual" => "Посібник",
+        "The network's admins" => "Адміністратори мережі",
+        "Support" => "Підтримка",
+        "Write to the community network's admins about anything that goes wrong. They answer here, and you're told when they do, here and in the game." => "Повідомляйте адміністраторам мережі спільноти про проблеми. Вони відповідатимуть тут, а сповіщення про відповідь з’явиться тут і в грі.",
+        "Conversation" => "Розмова",
+        "Friend · online" => "Друг · у мережі",
+        "Friend" => "Друг",
+        "+ Message a friend" => "+ Написати другу",
+        "+ Message" => "+ Повідомлення",
+        "Chat is for players with an account on a community server: set one up on Play." => "Чат доступний гравцям з обліковим записом на сервері спільноти. Створіть його в розділі «Грати».",
+        "Reconnecting…" => "Повторне підключення…",
+        "Read only" => "Лише читання",
+        "Connected" => "Підключено",
+        "The network can't be reached right now: you can read, not send." => "Мережа наразі недоступна: можна читати, але не надсилати.",
+        "TX // GLOBAL" => "ПЕРЕДАЧА // ЗАГАЛЬНИЙ",
+        "TX // LOBBY" => "ПЕРЕДАЧА // ЛОБІ",
+        "Can't send until the network is back" => "Надсилання недоступне до відновлення мережі",
+        "Join a lobby or a match first" => "Спочатку приєднайтеся до лобі або матчу",
+        "You can read Global; posting opens soon" => "Загальний чат доступний для читання; надсилання скоро відкриється",
+        "Say something to everyone…" => "Напишіть усім…",
+        "Say something to your lobby…" => "Напишіть учасникам лобі…",
+        "Some words will show as ***." => "Деякі слова відображатимуться як ***.",
+        "The players in your party or match · also in the game's overlay" => "Гравці вашої групи або матчу · також в ігровому оверлеї",
+        "Join a lobby or a match in the game: its players can talk here, and in the game's overlay." => "Приєднайтеся до лобі або матчу: його учасники зможуть спілкуватися тут та в ігровому оверлеї.",
+        "No messages yet." => "Повідомлень ще немає.",
+        "Offline · they see your messages when they're back" => "Не в мережі · повідомлення буде видно після повернення",
+        "Only the two of you see this" => "Це бачите лише ви двоє",
+        "You" => "Ви",
+        "New traffic" => "Нові повідомлення",
+        "In a match" => "У матчі",
+        "In the menus" => "У меню",
+        "Not online here" => "Не в мережі тут",
+        "Comms" => "Зв’язок",
+        "Chat" => "Чат",
+        " · Global is everyone on the community network" => " · Загальний чат для всіх у мережі спільноти",
+        "Between rounds" => "Між раундами",
+        "Sudden death" => "Раптова смерть",
+        "Results" => "Результати",
+        "Mission under way" => "Місія триває",
+        "Under way" => "Триває",
+        "In lobby" => "У лобі",
+        "Under way: you join mid-round" => "Триває: приєднання посеред раунду",
+        "Time limit" => "Обмеження часу",
+        "Score limit" => "Обмеження очок",
+        "Sudden death limit" => "Ліміт раптової смерті",
+        "Spies' respawn" => "Відродження шпигунів",
+        "Mercs' respawn" => "Відродження найманців",
+        "Defenders' respawn" => "Відродження захисників",
+        "Couriers' respawn" => "Відродження кур’єрів",
+        "Respawn" => "Відродження",
+        "Auto respawn" => "Автоматичне відродження",
         _ => source,
     }
 }
@@ -409,4 +499,52 @@ pub fn check_detail(id: &str, title: &str, detail: &str) -> String {
         }
     }
     text(detail).into()
+}
+
+fn number(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// Translate only the generated numeric match summary, leaving unknown formats intact.
+pub fn match_summary(source: &str) -> String {
+    if !is_uk() { return source.into(); }
+    source.split(" · ").map(|part| {
+        if let Some((n, label)) = part.split_once(' ') {
+            if number(n) {
+                let translated = match label {
+                    "online" => "У мережі",
+                    "public" => "Публічних матчів",
+                    "player" | "players" => "Гравців",
+                    "private match" | "private matches" => "Приватних матчів",
+                    "in parties" => "У групах",
+                    _ => return part.to_owned(),
+                };
+                return format!("{translated}: {n}");
+            }
+        }
+        part.to_owned()
+    }).collect::<Vec<_>>().join(" · ")
+}
+
+pub fn match_duration(source: &str) -> String {
+    if !is_uk() { return source.into(); }
+    let words: Vec<_> = source.split_whitespace().collect();
+    if words.len() % 2 != 0 || !words.chunks(2).all(|p| number(p[0]) && matches!(p[1], "s" | "min" | "h")) {
+        return source.into();
+    }
+    words.chunks(2).map(|p| format!("{} {}", p[0], match p[1] { "s" => "с", "min" => "хв", "h" => "год", _ => p[1] })).collect::<Vec<_>>().join(" ")
+}
+
+pub fn match_status(source: &str) -> String {
+    if !is_uk() { return source.into(); }
+    if let Some(n) = source.strip_prefix("In lobby · waiting for ").and_then(|s| s.strip_suffix(" more")).filter(|n| number(n)) {
+        return format!("У лобі · бракує гравців: {n}");
+    }
+    let (status, time) = source.split_once(" · ").unwrap_or((source, ""));
+    let title = if let Some(rest) = status.strip_prefix("Round ") {
+        let (n, state) = rest.split_once(' ').filter(|(n, _)| number(n)).unwrap_or(("", rest));
+        let state = match state { "under way" => "триває", "starting" => "починається", "ending" => "завершується", _ => return source.into() };
+        if n.is_empty() { format!("Раунд {state}") } else { format!("Раунд {n} {state}") }
+    } else { text(status).to_owned() };
+    if time.is_empty() { title } else { format!("{title} · {}", match_duration(time)) }
 }

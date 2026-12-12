@@ -327,7 +327,7 @@ export component MatchesScreen inherits Rectangle {
                         height: 64px;
                         background: l.room == selected.room && has-selected ? Theme.selected : rta.has-hover ? Theme.control : transparent;
                         accessible-role: button;
-                        accessible-label: l.mode + (l.map != "" ? ", " + l.map : "") + ", " + l.players + (l.seats > 0 ? " of " + l.seats : "") + " players, " + l.status + (l.ping > 0 ? ", " + l.ping + " milliseconds" : "");
+                        accessible-label: l.mode + (l.map != "" ? ", " + l.map : "") + ", " + l.players + (l.seats > 0 ? @tr("launcher" => " of ") + l.seats : "") + " players, " + l.status + (l.ping > 0 ? ", " + l.ping + " milliseconds" : "");
                         accessible-checked: l.room == selected.room;
                         accessible-action-default => { root.pick(l.room); }
                         forward-focus: rfs;
@@ -476,8 +476,8 @@ export component MatchesScreen inherits Rectangle {
                                         Text { text: selected.status; font-weight: 600; font-size: 14px; color: Theme.fg; wrap: word-wrap; }
                                         Text {
                                             text: (selected.open-for != "" ? @tr("launcher" => "Open ") + selected.open-for : "")
-                                                + (selected.joinable ? (selected.open-for != "" ? " · " : "") + "joinable now" : "")
-                                                + (selected.waiting > 0 ? " · " + selected.waiting + " waiting to join" : "");
+                                                + (selected.joinable ? (selected.open-for != "" ? " · " : "") + @tr("launcher" => "joinable now") : "")
+                                                + (selected.waiting > 0 ? " · " + selected.waiting + @tr("launcher" => " waiting to join") : "");
                                             font-size: 12.5px;
                                             color: Theme.soft;
                                         }
@@ -618,11 +618,11 @@ export component MatchesScreen inherits Rectangle {
                             text: root.watching-room == selected.room
                                 // The place, when the server keeps one (the note under it says the rest:
                                 // with it, the line ran past the button).
-                                ? (selected.queue-place > 0 ? "In the queue · " + selected.queue-place + " of " + selected.waiting
+                                ? (selected.queue-place > 0 ? @tr("launcher" => "In the queue · ") + selected.queue-place + @tr("launcher" => " of ") + selected.waiting
                                     : narrow ? "In the queue" : "In the queue: you join when a seat opens")
-                                : selected.waiting >= 8 ? "Queue full"
-                                : selected.full ? "Join when a seat opens"
-                                : "Join the queue";
+                                : selected.waiting >= 8 ? @tr("launcher" => "Queue full")
+                                : selected.full ? @tr("launcher" => "Join when a seat opens")
+                                : @tr("launcher" => "Join the queue");
                             enabled: root.watching-room == selected.room || selected.waiting < 8;
                             kind: "ghost";
                             min-width: 0;
@@ -640,7 +640,7 @@ export component MatchesScreen inherits Rectangle {
                             font-size: 12.5px;
                         }
                         if selected.joinable && !selected.with-me && !short: Text {
-                            text: "Starts the game if it isn't running, then joins " + (selected.host != "" ? selected.host + "'s" : "its host's") + (selected.under-way ? " match." : " lobby.");
+                            text: @tr("launcher" => "MATCHES") == "MATCHES" ? ("Starts the game if it isn't running, then joins " + (selected.host != "" ? selected.host + "'s" : "its host's") + (selected.under-way ? " match." : " lobby.")) : @tr("launcher" => "Starts the game if it isn't running, then joins the host's match or lobby.");
                             horizontal-alignment: center;
                             wrap: word-wrap;
                             color: Theme.muted;

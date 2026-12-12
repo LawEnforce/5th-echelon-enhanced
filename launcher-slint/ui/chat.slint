@@ -47,7 +47,7 @@ component Freq inherits Rectangle {
     width: lay.preferred-width;
     opacity: t.offline && !on ? 0.55 : 1;
     accessible-role: tab;
-    accessible-label: t.label + (t.unread > 0 ? ", " + t.unread + " unread" : "");
+    accessible-label: t.label + (t.unread > 0 ? ", " + t.unread + @tr("launcher" => " unread") : "");
     accessible-checked: on;
     accessible-action-default => { root.chosen(); }
     fs := FocusScope {
@@ -120,7 +120,7 @@ component LogLine inherits TouchArea {
     mouse-cursor: msg ? pointer : default;
     clicked => { if msg { root.act("pick:" + l.key); } }
     accessible-role: list-item;
-    accessible-label: msg ? (l.mine ? "You" : l.who) + ", " + l.time + ": " + l.text : l.text;
+    accessible-label: msg ? (l.mine ? @tr("launcher" => "You") : l.who) + ", " + l.time + ": " + l.text : l.text;
     forward-focus: fs;
     fs := FocusScope {
         enabled: root.msg;
@@ -196,8 +196,8 @@ component LogLine inherits TouchArea {
                         clicked => { if !l.mine { root.act("who:" + l.key); } }
                     }
                 }
-                if l.friend: Caps { text: "FRIEND"; font-size: 10.5px; color: Theme.accent; vertical-alignment: center; }
-                if l.tester: Caps { text: "TESTER"; font-size: 10.5px; color: Theme.accent; vertical-alignment: center; }
+                if l.friend: Caps { text: @tr("launcher" => "FRIEND"); font-size: 10.5px; color: Theme.accent; vertical-alignment: center; }
+                if l.tester: Caps { text: @tr("launcher" => "TESTER"); font-size: 10.5px; color: Theme.accent; vertical-alignment: center; }
                 if l.in-game: VerticalLayout {
                     alignment: center;
                     Rectangle {
@@ -205,7 +205,7 @@ component LogLine inherits TouchArea {
                         height: ig.preferred-height + 2px;
                         border-width: 1px;
                         border-color: Theme.control-line;
-                        ig := Caps { text: "IN GAME"; font-size: 9.5px; color: Theme.muted; horizontal-alignment: center; vertical-alignment: center; }
+                        ig := Caps { text: @tr("launcher" => "IN GAME"); font-size: 9.5px; color: Theme.muted; horizontal-alignment: center; vertical-alignment: center; }
                     }
                 }
             }
@@ -230,16 +230,16 @@ component LogLine inherits TouchArea {
                                 height: il.preferred-height + 8px;
                                 border-width: 1px;
                                 border-color: Theme.control-line;
-                                il := Caps { text: "INVITE"; font-size: 10px; color: Theme.soft; horizontal-alignment: center; vertical-alignment: center; }
+                                il := Caps { text: @tr("launcher" => "INVITE"); font-size: 10px; color: Theme.soft; horizontal-alignment: center; vertical-alignment: center; }
                             }
                         }
                         VerticalLayout {
                             horizontal-stretch: 1;
                             alignment: center;
                             Text { text: l.invite; font-weight: 600; font-size: 14px; color: Theme.fg; overflow: elide; }
-                            Text { text: "The only links chat lets through. Opens in your browser."; font-size: 12.5px; color: Theme.muted; wrap: word-wrap; }
+                            Text { text: @tr("launcher" => "The only links chat lets through. Opens in your browser."); font-size: 12.5px; color: Theme.muted; wrap: word-wrap; }
                         }
-                        Link { text: "Open…"; font-size: 14px; clicked => { root.act("invite:" + l.invite); } }
+                        Link { text: @tr("launcher" => "Open…"); font-size: 14px; clicked => { root.act("invite:" + l.invite); } }
                     }
                 }
             }
@@ -247,19 +247,19 @@ component LogLine inherits TouchArea {
             if l.reporting: VerticalLayout {
                 spacing: 8px;
                 padding-top: 4px;
-                Text { text: "Report " + l.who + "'s message to the admins"; font-size: Type.small; color: Theme.soft; }
+                Text { text: @tr("launcher" => "Report ") + l.who + @tr("launcher" => "'s message to the admins"); font-size: Type.small; color: Theme.soft; }
                 HorizontalLayout {
                     spacing: 8px;
                     why := Field {
                         horizontal-stretch: 1;
                         placeholder: "Why (optional)";
-                        label: "Why you report it";
+                        label: @tr("launcher" => "Why you report it");
                         init => { self.focus(); }
                         edited(t) => { root.edited("report-why", t); }
                         accepted(t) => { root.accepted("report-why", t); }
                     }
-                    Btn { text: "Report"; kind: "primary"; clicked => { root.act("report-send"); } }
-                    Btn { text: "Cancel"; clicked => { root.act("report-cancel"); } }
+                    Btn { text: @tr("launcher" => "Report"); kind: "primary"; clicked => { root.act("report-send"); } }
+                    Btn { text: @tr("launcher" => "Cancel"); clicked => { root.act("report-cancel"); } }
                 }
             }
         }
@@ -280,12 +280,12 @@ component LogLine inherits TouchArea {
             padding-left: 12px;
             padding-right: 12px;
             spacing: 16px;
-            if l.mine: Act { text: "Delete"; tint: Theme.bad; clicked => { root.act("delete:" + l.key); } }
-            if !l.mine && l.can-message: Act { text: "Message"; clicked => { root.act("message:" + l.from); } }
-            if !l.mine && l.can-add: Act { text: "Add friend"; clicked => { root.act("request-by-id:" + l.from + ":" + l.who); } }
-            if !l.mine: Act { text: "Invite"; clicked => { root.act("invite-by-id:" + l.from + ":" + l.who); } }
-            if !l.mine: Act { text: "Report…"; tint: Theme.soft; clicked => { root.act("report:" + l.key); } }
-            if !l.mine: Act { text: "Block"; tint: Theme.bad; clicked => { root.act("block-by-id:" + l.from + ":" + l.who); } }
+            if l.mine: Act { text: @tr("launcher" => "Delete"); tint: Theme.bad; clicked => { root.act("delete:" + l.key); } }
+            if !l.mine && l.can-message: Act { text: @tr("launcher" => "Message"); clicked => { root.act("message:" + l.from); } }
+            if !l.mine && l.can-add: Act { text: @tr("launcher" => "Add friend"); clicked => { root.act("request-by-id:" + l.from + ":" + l.who); } }
+            if !l.mine: Act { text: @tr("launcher" => "Invite"); clicked => { root.act("invite-by-id:" + l.from + ":" + l.who); } }
+            if !l.mine: Act { text: @tr("launcher" => "Report…"); tint: Theme.soft; clicked => { root.act("report:" + l.key); } }
+            if !l.mine: Act { text: @tr("launcher" => "Block"); tint: Theme.bad; clicked => { root.act("block-by-id:" + l.from + ":" + l.who); } }
         }
     }
     Rectangle { border-width: fs.has-focus ? 2px : 0px; border-color: Theme.accent; }
@@ -303,7 +303,7 @@ component Roster inherits Rectangle {
     VerticalLayout {
         HorizontalLayout {
             height: 52px;
-            for t in [{ id: "roster", label: "ROSTER · " + root.count }, { id: "rules", label: "RULES" }]: Rectangle {
+            for t in [{ id: "roster", label: @tr("launcher" => "ROSTER · ") + root.count }, { id: "rules", label: @tr("launcher" => "RULES") }]: Rectangle {
                 horizontal-stretch: 1;
                 accessible-role: AccessibleRole.tab;
                 accessible-label: t.label;
@@ -337,7 +337,7 @@ component Roster inherits Rectangle {
                 padding: 18px;
                 padding-right: 20px;
                 spacing: 6px;
-                if root.roster.length == 0: Text { text: "Nobody else is online here right now."; color: Theme.soft; wrap: word-wrap; }
+                if root.roster.length == 0: Text { text: @tr("launcher" => "Nobody else is online here right now."); color: Theme.soft; wrap: word-wrap; }
                 for r in root.roster: VerticalLayout {
                     if r.kind == "head": VerticalLayout {
                         padding-top: 10px;
@@ -373,8 +373,8 @@ component Roster inherits Rectangle {
                                 Text { text: r.name; font-weight: 600; color: Theme.fg; overflow: elide; }
                                 Text { text: r.line; font-size: Type.small; color: Theme.soft; overflow: elide; }
                             }
-                            if r.join: Btn { text: "Join"; kind: "fix"; description: "Join " + r.name + "'s game"; clicked => { root.pressed("join:" + r.id + ":" + r.name); } }
-                            if r.asked: Text { text: "Asked"; color: Theme.muted; font-size: Type.small; vertical-alignment: center; }
+                            if r.join: Btn { text: @tr("launcher" => "Join"); kind: "fix"; description: "Join " + r.name + "'s game"; clicked => { root.pressed("join:" + r.id + ":" + r.name); } }
+                            if r.asked: Text { text: @tr("launcher" => "Asked"); color: Theme.muted; font-size: Type.small; vertical-alignment: center; }
                         }
                         Rectangle { border-width: pfs.has-focus ? 2px : 0px; border-color: Theme.accent; }
                     }
@@ -386,7 +386,7 @@ component Roster inherits Rectangle {
             padding: 20px;
             spacing: 12px;
             alignment: start;
-            Caps { text: "HOW CHAT WORKS"; }
+            Caps { text: @tr("launcher" => "HOW CHAT WORKS"); }
             for line in [
                 "Global is everyone on the community network; Lobby is the players in your party or match, and the game's overlay shows it too.",
                 "Direct messages are between you and a friend only.",
@@ -444,8 +444,8 @@ export component ChatScreen inherits Rectangle {
                 VerticalLayout {
                     horizontal-stretch: 0;
                     alignment: end;
-                    Caps { text: "COMMS"; color: Theme.accent; }
-                    Text { text: "CHAT"; font-family: Type.cond; font-weight: 700; font-size: Layout.title-size; color: Theme.fg; }
+                    Caps { text: @tr("launcher" => "COMMS"); color: Theme.accent; }
+                    Text { text: @tr("launcher" => "CHAT"); font-family: Type.cond; font-weight: 700; font-size: Layout.title-size; color: Theme.fg; }
                 }
                 Rectangle { horizontal-stretch: 1; }
                 if root.open: VerticalLayout {
@@ -462,7 +462,7 @@ export component ChatScreen inherits Rectangle {
                     horizontal-stretch: 0;
                     alignment: end;
                     padding-bottom: 2px;
-                    Btn { text: "Roster · " + chat.roster-count; small: true; pressed-look: root.roster-open; clicked => { root.roster-open = !root.roster-open; } }
+                    Btn { text: @tr("launcher" => "Roster · ") + chat.roster-count; small: true; pressed-look: root.roster-open; clicked => { root.roster-open = !root.roster-open; } }
                 }
             }
             freqs := HorizontalLayout {
@@ -473,7 +473,7 @@ export component ChatScreen inherits Rectangle {
                 if Layout.compact: VerticalLayout {
                     alignment: center;
                     padding-right: 8px;
-                    Caps { text: "COMMS"; color: Theme.accent; }
+                    Caps { text: @tr("launcher" => "COMMS"); color: Theme.accent; }
                 }
                 for t[i] in root.tabs: HorizontalLayout {
                     spacing: 2px;
@@ -489,7 +489,7 @@ export component ChatScreen inherits Rectangle {
                     visible: root.open && chat.more-label != "";
                     width: self.visible ? ml.preferred-width : 0px;
                     accessible-role: button;
-                    accessible-label: "Message a friend";
+                    accessible-label: @tr("launcher" => "Message a friend");
                     accessible-action-default => { root.picks-open = !root.picks-open; }
                     forward-focus: mfs;
                     mfs := FocusScope {
@@ -509,7 +509,7 @@ export component ChatScreen inherits Rectangle {
                 Rectangle { horizontal-stretch: 1; }
                 if Layout.compact && chat.roster && root.open: VerticalLayout {
                     alignment: center;
-                    Btn { text: "Roster · " + chat.roster-count; small: true; pressed-look: root.roster-open; clicked => { root.roster-open = !root.roster-open; } }
+                    Btn { text: @tr("launcher" => "Roster · ") + chat.roster-count; small: true; pressed-look: root.roster-open; clicked => { root.roster-open = !root.roster-open; } }
                 }
             }
             Rule {}
@@ -552,7 +552,7 @@ export component ChatScreen inherits Rectangle {
                         }
                         if chat.strip-join != "": VerticalLayout {
                             alignment: center;
-                            Btn { text: "Join"; kind: "primary"; small: true; description: "Join " + chat.strip-name + "'s game"; clicked => { root.pressed("join:" + chat.strip-join + ":" + chat.strip-name); } }
+                            Btn { text: @tr("launcher" => "Join"); kind: "primary"; small: true; description: "Join " + chat.strip-name + "'s game"; clicked => { root.pressed("join:" + chat.strip-join + ":" + chat.strip-name); } }
                         }
                     }
                 }
@@ -683,7 +683,7 @@ export component ChatScreen inherits Rectangle {
                             property <bool> on: chat.can-send && input.text != "";
                             background: on ? (sta.has-hover ? Theme.accent.brighter(8%) : Theme.accent) : Theme.control;
                             accessible-role: button;
-                            accessible-label: "Send";
+                            accessible-label: @tr("launcher" => "Send");
                             accessible-enabled: on;
                             accessible-action-default => { if on { root.accepted("text", input.text); } }
                             sta := TouchArea {
@@ -692,7 +692,7 @@ export component ChatScreen inherits Rectangle {
                                 clicked => { root.accepted("text", input.text); }
                             }
                             sendt := Text {
-                                text: "SEND";
+                                text: @tr("launcher" => "SEND");
                                 font-family: Type.cond;
                                 font-weight: 700;
                                 font-size: Layout.compact ? 14px : 16px;
@@ -724,7 +724,7 @@ export component ChatScreen inherits Rectangle {
         padding-right: root.gutter;
         spacing: 8px;
         Text {
-            text: chat.state == "no-account" ? "No account yet" : chat.state == "opening" || chat.state == "" ? "Opening chat…" : "Chat isn't open";
+            text: chat.state == "no-account" ? @tr("launcher" => "No account yet") : chat.state == "opening" || chat.state == "" ? @tr("launcher" => "Opening chat…") : @tr("launcher" => "Chat isn't open");
             font-family: Type.cond;
             font-weight: 700;
             font-size: 24px;
@@ -768,7 +768,7 @@ export component ChatScreen inherits Rectangle {
         drop-shadow-blur: 30px;
         drop-shadow-color: #00000088;
         accessible-role: groupbox;
-        accessible-label: "Dossier: " + chat.dossier-name;
+        accessible-label: @tr("launcher" => "Dossier: ") + chat.dossier-name;
         Rectangle { y: 0; height: 2px; background: Theme.accent; }
         FocusScope {
             key-pressed(e) => {
@@ -782,8 +782,8 @@ export component ChatScreen inherits Rectangle {
             padding-top: 16px;
             spacing: 12px;
             HorizontalLayout {
-                Caps { text: "DOSSIER"; font-size: 10.5px; color: Theme.accent; horizontal-stretch: 1; vertical-alignment: center; }
-                Link { text: "Close"; tint: Theme.soft; clicked => { root.pressed("dossier-close"); } }
+                Caps { text: @tr("launcher" => "DOSSIER"); font-size: 10.5px; color: Theme.accent; horizontal-stretch: 1; vertical-alignment: center; }
+                Link { text: @tr("launcher" => "Close"); tint: Theme.soft; clicked => { root.pressed("dossier-close"); } }
             }
             HorizontalLayout {
                 spacing: 14px;
@@ -795,7 +795,7 @@ export component ChatScreen inherits Rectangle {
                         spacing: 8px;
                         alignment: start;
                         Text { text: chat.dossier-name; font-weight: 600; font-size: 20px; color: Theme.fg; overflow: elide; }
-                        if chat.dossier-friend: Caps { text: "FRIEND"; font-size: 10.5px; color: Theme.accent; vertical-alignment: center; }
+                        if chat.dossier-friend: Caps { text: @tr("launcher" => "FRIEND"); font-size: 10.5px; color: Theme.accent; vertical-alignment: center; }
                     }
                     if chat.dossier-id != "": Text { text: "ID " + chat.dossier-id; font-family: Type.mono; font-size: 12px; color: Theme.muted; }
                 }
@@ -804,17 +804,17 @@ export component ChatScreen inherits Rectangle {
             HorizontalLayout {
                 spacing: 8px;
                 alignment: start;
-                if chat.dossier-message != "": Btn { text: "Message"; kind: "primary"; small: true; clicked => { root.pressed(chat.dossier-message); } }
-                if chat.dossier-add != "": Btn { text: "Add friend"; kind: "primary"; small: true; clicked => { root.pressed(chat.dossier-add); } }
-                if chat.dossier-asked: Text { text: "Asked to be friends"; color: Theme.muted; font-size: Type.small; vertical-alignment: center; }
-                if chat.dossier-invite != "": Btn { text: "Invite to your game"; small: true; clicked => { root.pressed(chat.dossier-invite); } }
+                if chat.dossier-message != "": Btn { text: @tr("launcher" => "Message"); kind: "primary"; small: true; clicked => { root.pressed(chat.dossier-message); } }
+                if chat.dossier-add != "": Btn { text: @tr("launcher" => "Add friend"); kind: "primary"; small: true; clicked => { root.pressed(chat.dossier-add); } }
+                if chat.dossier-asked: Text { text: @tr("launcher" => "Asked to be friends"); color: Theme.muted; font-size: Type.small; vertical-alignment: center; }
+                if chat.dossier-invite != "": Btn { text: @tr("launcher" => "Invite to your game"); small: true; clicked => { root.pressed(chat.dossier-invite); } }
             }
             Rule {}
             HorizontalLayout {
                 spacing: 16px;
                 alignment: start;
-                if chat.dossier-report != "": Act { text: "Report…"; tint: Theme.soft; clicked => { root.pressed(chat.dossier-report); } }
-                if chat.dossier-block != "": Act { text: "Block"; tint: Theme.bad; clicked => { root.pressed(chat.dossier-block); } }
+                if chat.dossier-report != "": Act { text: @tr("launcher" => "Report…"); tint: Theme.soft; clicked => { root.pressed(chat.dossier-report); } }
+                if chat.dossier-block != "": Act { text: @tr("launcher" => "Block"); tint: Theme.bad; clicked => { root.pressed(chat.dossier-block); } }
             }
         }
     }
@@ -852,12 +852,12 @@ export component ChatScreen inherits Rectangle {
                         padding-left: 10px;
                         padding-right: 10px;
                         padding-bottom: 6px;
-                        Caps { text: "MESSAGE A FRIEND"; }
+                        Caps { text: @tr("launcher" => "MESSAGE A FRIEND"); }
                     }
                     if root.picks.length == 0: HorizontalLayout {
                         padding: 10px;
                         padding-top: 0px;
-                        Text { text: "No friends to message yet. Make friends in the game, or from Global."; color: Theme.soft; font-size: Type.small; wrap: word-wrap; }
+                        Text { text: @tr("launcher" => "No friends to message yet. Make friends in the game, or from Global."); color: Theme.soft; font-size: Type.small; wrap: word-wrap; }
                     }
                     for p in root.picks: Rectangle {
                         height: 44px;
@@ -915,14 +915,14 @@ export component ChatScreen inherits Rectangle {
             il := VerticalLayout {
                 padding: 22px;
                 spacing: 12px;
-                Caps { text: "INVITE"; color: Theme.accent; }
-                Text { text: "Open a Discord invite?"; font-family: Type.cond; font-weight: 700; font-size: 22px; color: Theme.fg; }
-                Text { text: chat.invite + " opens in your browser: Discord invites are the only links chat lets through."; color: Theme.soft; wrap: word-wrap; }
+                Caps { text: @tr("launcher" => "INVITE"); color: Theme.accent; }
+                Text { text: @tr("launcher" => "Open a Discord invite?"); font-family: Type.cond; font-weight: 700; font-size: 22px; color: Theme.fg; }
+                Text { text: chat.invite + @tr("launcher" => " opens in your browser: Discord invites are the only links chat lets through."); color: Theme.soft; wrap: word-wrap; }
                 HorizontalLayout {
                     spacing: 10px;
                     alignment: end;
-                    Btn { text: "Cancel"; clicked => { root.pressed("invite-cancel"); } }
-                    Btn { text: "Open it"; kind: "primary"; init => { self.focus(); } clicked => { root.pressed("invite-open"); } }
+                    Btn { text: @tr("launcher" => "Cancel"); clicked => { root.pressed("invite-cancel"); } }
+                    Btn { text: @tr("launcher" => "Open it"); kind: "primary"; init => { self.focus(); } clicked => { root.pressed("invite-open"); } }
                 }
             }
         }

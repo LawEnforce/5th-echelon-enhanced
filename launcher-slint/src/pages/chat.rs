@@ -113,11 +113,11 @@ impl ChatPage {
         let mut tabs = vec![
             room_tab(
                 "global",
-                "Global",
+                crate::locale::text("Global"),
                 if open && !online.is_empty() { format!("{} on", online.len()) } else { String::new() },
                 0,
             ),
-            room_tab("lobby", "Lobby", String::new(), lobby_unread),
+            room_tab("lobby", crate::locale::text("Lobby"), String::new(), lobby_unread),
         ];
         let fit = if compact() {
             2
@@ -153,11 +153,11 @@ impl ChatPage {
                     label: s(st(c, "name")),
                     initial: s(initial(&st(c, "name"))),
                     line: s(if bo(c, "direct") {
-                        "Conversation".to_string()
+                        crate::locale::text("Conversation").to_string()
                     } else if bo(c, "online") {
-                        "Friend · online".to_string()
+                        crate::locale::text("Friend · online").to_string()
                     } else {
-                        "Friend".to_string()
+                        crate::locale::text("Friend").to_string()
                     }),
                     unread: num(c, "unread") as i32,
                     online: bo(c, "online"),
@@ -179,11 +179,11 @@ impl ChatPage {
             state: s(&state),
             tab: s(&room),
             sent: self.sent,
-            more_label: s(if wide() { "+ Message a friend" } else { "+ Message" }),
+            more_label: s(if wide() { crate::locale::text("+ Message a friend") } else { crate::locale::text("+ Message") }),
             ..Default::default()
         };
         view.why = s(match state.as_str() {
-            "no-account" => "Chat is for players with an account on a community server: set one up on Play.".to_string(),
+            "no-account" => crate::locale::text("Chat is for players with an account on a community server: set one up on Play.").to_string(),
             "opening" => String::new(),
             _ => st(v, "why"),
         });
@@ -197,11 +197,11 @@ impl ChatPage {
         let trouble = st(v, "trouble");
         let read_only = bo(v, "read_only");
         (view.conn, view.conn_tone) = if !trouble.is_empty() {
-            (s("Reconnecting…"), s("warn"))
+            (s(crate::locale::text("Reconnecting…")), s("warn"))
         } else if read_only {
-            (s("Read only"), s("warn"))
+            (s(crate::locale::text("Read only")), s("warn"))
         } else {
-            (s("Connected"), s("ok"))
+            (s(crate::locale::text("Connected")), s("ok"))
         };
         let note = |text: String, tone: &str, top: bool| crate::ChatNote {
             text: s(text),
@@ -213,7 +213,7 @@ impl ChatPage {
         } else if !trouble.is_empty() {
             notes.push(note(format!("Chat is reconnecting: {trouble}"), "warn", true));
         } else if read_only {
-            notes.push(note("The network can't be reached right now: you can read, not send.".into(), "warn", true));
+            notes.push(note(crate::locale::text("The network can't be reached right now: you can read, not send.").into(), "warn", true));
         }
 
         let no_lobby = self.tab == "lobby" && !bo(v, "lobby");
@@ -223,16 +223,16 @@ impl ChatPage {
         view.can_type = allowed;
         view.can_send = allowed && why.is_empty() && !self.text.trim().is_empty();
         view.tx = s(match self.tab.as_str() {
-            "global" => "TX // GLOBAL".to_string(),
-            "lobby" => "TX // LOBBY".to_string(),
+            "global" => crate::locale::text("TX // GLOBAL").to_string(),
+            "lobby" => crate::locale::text("TX // LOBBY").to_string(),
             _ => format!("TX // {}", with_name.to_uppercase()),
         });
         view.placeholder = s(match self.tab.as_str() {
-            _ if read_only => "Can't send until the network is back".to_string(),
-            _ if no_lobby => "Join a lobby or a match first".to_string(),
-            "global" if !bo(v, "may_post_global") => "You can read Global; posting opens soon".to_string(),
-            "global" => "Say something to everyone…".to_string(),
-            "lobby" => "Say something to your lobby…".to_string(),
+            _ if read_only => crate::locale::text("Can't send until the network is back").to_string(),
+            _ if no_lobby => crate::locale::text("Join a lobby or a match first").to_string(),
+            "global" if !bo(v, "may_post_global") => crate::locale::text("You can read Global; posting opens soon").to_string(),
+            "global" => crate::locale::text("Say something to everyone…").to_string(),
+            "lobby" => crate::locale::text("Say something to your lobby…").to_string(),
             _ => format!("Message {with_name}…"),
         });
         view.rules = s(format!("Enter sends. {}", st(v, "rules")));
@@ -244,15 +244,15 @@ impl ChatPage {
         } else if !why.is_empty() {
             notes.push(note(why, "warn", false));
         } else if bo(&checked, "masked") {
-            notes.push(note("Some words will show as ***.".into(), "", false));
+            notes.push(note(crate::locale::text("Some words will show as ***.").into(), "", false));
         }
         if self.tab == "lobby" && !no_lobby {
-            view.room_line = s("The players in your party or match · also in the game's overlay");
+            view.room_line = s(crate::locale::text("The players in your party or match · also in the game's overlay"));
         }
         view.empty = s(if no_lobby {
-            "Join a lobby or a match in the game: its players can talk here, and in the game's overlay."
+            crate::locale::text("Join a lobby or a match in the game: its players can talk here, and in the game's overlay.")
         } else {
-            "No messages yet."
+            crate::locale::text("No messages yet.")
         });
 
         // A direct message's friend: where they are, and Join when their game can be joined.
@@ -266,9 +266,9 @@ impl ChatPage {
             view.strip_online = here.is_some() || conv.is_some_and(|c| bo(c, "online"));
             view.strip_line = s(match here {
                 Some(p) if !st(p, "activity").is_empty() => st(p, "activity"),
-                _ if view.strip_online => "Online".to_string(),
-                _ if conv.is_some_and(|c| bo(c, "friend")) => "Offline · they see your messages when they're back".to_string(),
-                _ => "Only the two of you see this".to_string(),
+                _ if view.strip_online => crate::locale::text("Online").to_string(),
+                _ if conv.is_some_and(|c| bo(c, "friend")) => crate::locale::text("Offline · they see your messages when they're back").to_string(),
+                _ => crate::locale::text("Only the two of you see this").to_string(),
             });
             if let Some(p) = here.filter(|p| bo(p, "joinable") && bo(v, "join_offered")) {
                 view.strip_join = s(st(p, "id"));
@@ -277,7 +277,7 @@ impl ChatPage {
 
         // The log, oldest first: a line for each day, the unseen from the marker on.
         let suffix = match self.tab.as_str() {
-            "global" => " · Global is everyone on the community network",
+            "global" => crate::locale::text(" · Global is everyone on the community network"),
             "lobby" => " · the players in your party or match",
             _ => " · only the two of you see this",
         };
@@ -315,7 +315,7 @@ impl ChatPage {
             }
             if event {
                 // A line of its own, in the log's caps; the sender's lines after it start again.
-                let who = if bo(m, "mine") { "You".to_string() } else { st(m, "name") };
+                let who = if bo(m, "mine") { crate::locale::text("You").to_string() } else { st(m, "name") };
                 lines.push(crate::ChatLine {
                     kind: s("system"),
                     key: s(format!("event:{id}")),
@@ -333,7 +333,7 @@ impl ChatPage {
                 lines.push(crate::ChatLine {
                     kind: s("new"),
                     key: s("new"),
-                    text: s("New traffic"),
+                    text: s(crate::locale::text("New traffic")),
                     ..Default::default()
                 });
             }
@@ -350,7 +350,7 @@ impl ChatPage {
                 kind: s("msg"),
                 key: s(id.to_string()),
                 time: s(st(m, "time")),
-                who: s(if mine { "You".to_string() } else { name.clone() }),
+                who: s(if mine { crate::locale::text("You").to_string() } else { name.clone() }),
                 initial: s(initial(&name)),
                 from: s(st(m, "from")),
                 tone: s(if mine {
@@ -389,8 +389,8 @@ impl ChatPage {
             let in_match = |p: &&Value| !bo(p, "friend") && !st(p, "activity").is_empty() && !st(p, "activity").to_lowercase().contains("menu");
             let groups: [(&str, &str, Vec<&Value>); 3] = [
                 ("Friends", "friend", online.iter().filter(|p| bo(p, "friend")).collect()),
-                ("In a match", "match", online.iter().filter(in_match).collect()),
-                ("In the menus", "menu", online.iter().filter(|p| !bo(p, "friend") && !in_match(p)).collect()),
+                (crate::locale::text("In a match"), "match", online.iter().filter(in_match).collect()),
+                (crate::locale::text("In the menus"), "menu", online.iter().filter(|p| !bo(p, "friend") && !in_match(p)).collect()),
             ];
             for (head, tone, people) in groups {
                 if people.is_empty() {
@@ -408,7 +408,7 @@ impl ChatPage {
                         kind: s("person"),
                         id: s(&id),
                         name: s(st(p, "name")),
-                        line: s(if activity.is_empty() { "Online".to_string() } else { activity }),
+                        line: s(if activity.is_empty() { crate::locale::text("Online").to_string() } else { activity }),
                         tone: s(tone),
                         join: bo(p, "joinable") && bo(v, "join_offered"),
                         asked: bo(p, "asked"),
@@ -441,7 +441,7 @@ impl ChatPage {
                     let doing = here
                         .map(|o| st(o, "activity"))
                         .filter(|a| !a.is_empty())
-                        .unwrap_or_else(|| if here.is_some() { "Online".into() } else { "Not online here".into() });
+                        .unwrap_or_else(|| if here.is_some() { crate::locale::text("Online").into() } else { crate::locale::text("Not online here").into() });
                     view.dossier_line = s(if place.is_empty() { doing } else { format!("{doing} · {place}") });
                     if friend && self.tab != "messages" {
                         view.dossier_message = s(format!("message:{from}"));
@@ -462,7 +462,7 @@ impl ChatPage {
                     view.dossier_initial = s(initial(&name));
                     view.dossier_friend = friend;
                     let activity = st(o, "activity");
-                    view.dossier_line = s(if activity.is_empty() { "In the menus".to_string() } else { activity });
+                    view.dossier_line = s(if activity.is_empty() { crate::locale::text("In the menus").to_string() } else { activity });
                     if friend {
                         // Their identity, to message them, from their conversation or the friends list.
                         if let Some(c) = convs.iter().find(|c| bo(c, "friend") && st(c, "name").eq_ignore_ascii_case(&name)) {
@@ -495,8 +495,8 @@ impl ChatPage {
         picks: Vec<crate::ChatPick>,
     ) -> PageView {
         PageView {
-            kicker: "Comms".into(),
-            title: "Chat".into(),
+            kicker: crate::locale::text("Comms").into(),
+            title: crate::locale::text("Chat").into(),
             section: self.room(),
             chat: Some(Box::new(ChatModel {
                 view,

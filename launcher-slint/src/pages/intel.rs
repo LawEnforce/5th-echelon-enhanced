@@ -32,28 +32,28 @@ impl Screen for IntelPage {
         if !info.community {
             self.tab = 0;
         }
-        let mut tabs = vec![("news".to_string(), "Briefings".to_string())];
+        let mut tabs = vec![("news".to_string(), crate::locale::text("Briefings").to_string())];
         if info.community {
-            tabs.push(("roadmap".into(), "Roadmap".into()));
+            tabs.push(("roadmap".into(), crate::locale::text("Roadmap").into()));
             r.add(segments("tab", "", &tabs, &tabs[self.tab.min(tabs.len() - 1)].0));
         }
-        let kicker = if self.tab == 1 { "What's being built" } else { "From your server" };
+        let kicker = if self.tab == 1 { crate::locale::text("What's being built") } else { crate::locale::text("From your server") };
         if self.tab == 0 {
             if info.game_dir.is_none() {
-                r.add(note("Find the game first (Play)."));
+                r.add(note(crate::locale::text("Find the game first (Play).")));
             } else if let Some(server) = &info.server {
                 r.add(note(format!("From {server}, as the game's news screen shows it")));
                 let news = crate::core::news_items(&core);
                 if news.is_empty() {
-                    r.add(mark("No briefings", "This server hasn't any news right now."));
+                    r.add(mark(crate::locale::text("No briefings"), crate::locale::text("This server hasn't any news right now.")));
                 }
                 self.open = self.open.min(news.len().saturating_sub(1));
                 if news.len() > 1 {
-                    r.card("Briefings");
+                    r.card(crate::locale::text("Briefings"));
                     for (i, (t, ..)) in news.iter().enumerate() {
                         r.add(
                             item(t.clone(), "").on(i == self.open).button(
-                                super::b(format!("open:{i}"), if i == self.open { "Reading" } else { "Read" })
+                                super::b(format!("open:{i}"), if i == self.open { crate::locale::text("Reading") } else { crate::locale::text("Read") })
                                     .kind("fix")
                                     .enabled(i != self.open),
                             ),
@@ -70,20 +70,20 @@ impl Screen for IntelPage {
                     }
                 }
             } else {
-                r.add(note("Choose a server first: its news shows here."));
+                r.add(note(crate::locale::text("Choose a server first: its news shows here.")));
             }
         } else {
             let road = json(&crate::intel::roadmap(app.state::<Intel>()));
             let as_of = st(&road, "as_of");
             r.add(note(if as_of.is_empty() {
-                "What's being built for 5th Echelon Enhanced, and what's next.".to_string()
+                crate::locale::text("What's being built for 5th Echelon Enhanced, and what's next.").to_string()
             } else {
                 format!("What's being built for 5th Echelon Enhanced, as of {as_of}.")
             }));
             let lanes = arr(&road, "lanes");
             let error = st(&road, "error");
             if !error.is_empty() {
-                r.add(note(format!("{error}{}", if lanes.is_empty() { "" } else { " This is the roadmap as last read." })));
+                r.add(note(format!("{error}{}", if lanes.is_empty() { "" } else { crate::locale::text(" This is the roadmap as last read.") })));
             }
             for lane in lanes {
                 let items = arr(lane, "items");
@@ -98,7 +98,7 @@ impl Screen for IntelPage {
                     items.len()
                 ));
                 if items.is_empty() {
-                    r.add(note("Nothing here yet."));
+                    r.add(note(crate::locale::text("Nothing here yet.")));
                 }
                 for it in items {
                     let mut chips: Vec<String> = Vec::new();
@@ -114,25 +114,25 @@ impl Screen for IntelPage {
                 }
             }
             let form = json(&crate::intel::suggestion_form());
-            r.card("Suggest a feature or improvement");
-            r.add(note("It goes to the project's admins, with your name and server. You'll see their answer below."));
+            r.card(crate::locale::text("Suggest a feature or improvement"));
+            r.add(note(crate::locale::text("It goes to the project's admins, with your name and server. You'll see their answer below.")));
             if !bo(&form, "identity") {
-                r.add(note("Connect to a server first: suggestions are signed with the identity the launcher makes then."));
+                r.add(note(crate::locale::text("Connect to a server first: suggestions are signed with the identity the launcher makes then.")));
             } else {
                 let areas: Vec<(String, String)> = arr(&form, "areas").iter().filter_map(|a| a.as_str()).map(|a| (a.to_string(), a.to_string())).collect();
                 let current = areas.get(self.area).map(|a| a.0.clone()).unwrap_or_default();
-                r.add(segments("area", "About", &areas, &current));
-                r.add(field("title", "Title", self.title.clone()).placeholder("In a few words"));
-                r.add(area("text", "Details", self.text.clone()).placeholder("What would you like, and what would it help with?"));
+                r.add(segments("area", if crate::locale::is_uk() { "Категорія" } else { "About" }, &areas, &current));
+                r.add(field("title", crate::locale::text("Title"), self.title.clone()).placeholder(crate::locale::text("In a few words")));
+                r.add(area("text", crate::locale::text("Details"), self.text.clone()).placeholder(crate::locale::text("What would you like, and what would it help with?")));
                 r.add(note(format!("{}/{}", self.text.chars().count(), num(&form, "text_max"))));
                 let why = crate::intel::check_suggestion(self.area, self.title.clone(), self.text.clone());
-                r.add(buttons(vec![super::b("send", "Send").kind("primary").enabled(why.is_none())]));
+                r.add(buttons(vec![super::b("send", crate::locale::text("Send")).kind("primary").enabled(why.is_none())]));
                 if let Some(why) = why.filter(|_| !self.title.trim().is_empty() || !self.text.trim().is_empty()) {
                     r.add(note(why));
                 }
-                r.add_if(self.sent, || accent("Sent: it's in the activity bar, and below once the admins have it."));
+                r.add_if(self.sent, || accent(crate::locale::text("Sent: it's in the activity bar, and below once the admins have it.")));
             }
-            r.card("Your suggestions");
+            r.card(crate::locale::text("Your suggestions"));
             if self.mine.is_none() {
                 self.mine = Some(crate::intel::my_suggestions().map(|list| list.iter().map(json).collect()));
             }
@@ -141,7 +141,7 @@ impl Screen for IntelPage {
                     r.add(note(e.clone()));
                 }
                 Some(Ok(list)) if list.is_empty() => {
-                    r.add(note("None yet. What you send shows here, with the admins' answer."));
+                    r.add(note(crate::locale::text("None yet. What you send shows here, with the admins' answer.")));
                 }
                 Some(Ok(list)) => {
                     for s in list {
@@ -158,7 +158,7 @@ impl Screen for IntelPage {
         }
         PageView {
             kicker: kicker.into(),
-            title: "Intel".into(),
+            title: crate::locale::text("Intel").into(),
             rows: r.done(),
             ..Default::default()
         }

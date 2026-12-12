@@ -761,7 +761,7 @@ impl Ui {
         self.show(move |w| {
             w.set_lobbies_loaded(loaded);
             w.set_lobbies_error(s(error));
-            w.set_lobbies_summary(s(summary));
+            w.set_lobbies_summary(s(crate::locale::match_summary(&summary)));
             w.set_lobbies_hidden(s(hidden));
             w.set_lobbies_total(total);
             w.set_count_svm(count_svm as i32);
@@ -921,9 +921,9 @@ fn person(p: &launcher::matches::Person, l: &launcher::matches::Lobby) -> crate:
     } else {
         let others: Vec<&str> = l.people.iter().filter(|q| q.party == p.party && q.name != p.name).map(|q| q.name.as_str()).collect();
         if others.is_empty() {
-            "in a party".into()
+            if crate::locale::is_uk() { "У групі".into() } else { "in a party".into() }
         } else {
-            format!("party with {}", others.join(", "))
+            if crate::locale::is_uk() { format!("У групі з {}", others.join(", ")) } else { format!("party with {}", others.join(", ")) }
         }
     };
     crate::PersonRow {
@@ -946,9 +946,9 @@ fn lobby_row(l: &launcher::matches::Lobby) -> crate::LobbyRow {
     let mut line = Vec::new();
     if !l.host.is_empty() {
         line.push(if l.friends.contains(&l.host) {
-            format!("Hosted by {}, your friend", l.host)
+            if crate::locale::is_uk() { format!("Ведучий: {}, ваш друг", l.host) } else { format!("Hosted by {}, your friend", l.host) }
         } else {
-            format!("Hosted by {}", l.host)
+            if crate::locale::is_uk() { format!("Ведучий: {}", l.host) } else { format!("Hosted by {}", l.host) }
         });
     }
     match others.as_slice() {
@@ -970,7 +970,7 @@ fn lobby_row(l: &launcher::matches::Lobby) -> crate::LobbyRow {
         seats: l.seats as i32,
         made_for: l.made_for.map_or(-1, |m| m as i32),
         host: s(&l.host),
-        status: s(&l.status),
+        status: s(crate::locale::match_status(&l.status)),
         tone: s(l.tone),
         under_way: l.under_way,
         full: l.full,
@@ -979,7 +979,7 @@ fn lobby_row(l: &launcher::matches::Lobby) -> crate::LobbyRow {
         queue_place: l.queue_place as i32,
         // Set for the picked match only (push_lobbies), from what's been read of the game.
         art: Default::default(),
-        open_for: s(&l.open_for),
+        open_for: s(crate::locale::match_duration(&l.open_for)),
         ping: ms(l.ping_ms),
         line: s(line.join(" · ")),
         has_friends: !l.friends.is_empty(),
@@ -988,7 +988,7 @@ fn lobby_row(l: &launcher::matches::Lobby) -> crate::LobbyRow {
         spies: model(side("spy")),
         mercs: model(side("merc")),
         with_me: l.with_me,
-        settings: model(l.settings.iter().map(|(k, v)| crate::SettingRow { key: s(k), value: s(v) }).collect()),
+        settings: model(l.settings.iter().map(|(k, v)| crate::SettingRow { key: s(crate::locale::text(k)), value: s(crate::locale::match_duration(v)) }).collect()),
     }
 }
 

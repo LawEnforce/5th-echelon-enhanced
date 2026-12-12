@@ -42,21 +42,21 @@ impl Screen for SupportPage {
         }
         let mut r = Rows::default();
         if !bo(&v, "identity") {
-            r.add(note("Connect to a server first: your messages are signed with the identity the launcher makes then."));
+            r.add(note(crate::locale::text("Connect to a server first: your messages are signed with the identity the launcher makes then.")));
         } else {
             let error = st(&v, "error");
             r.add_if(!error.is_empty(), || note(error.clone()));
             match v.get("messages").and_then(|m| m.as_array()) {
                 None => {
-                    r.add(working("Reading your conversation…"));
+                    r.add(working(crate::locale::text("Reading your conversation…")));
                 }
                 Some(list) if list.is_empty() => {
                     r.add(note(
-                        "Nothing yet. Say what went wrong: when, on which server, and what you saw. Ticking the logs below helps the admins find it.",
+                        crate::locale::text("Nothing yet. Say what went wrong: when, on which server, and what you saw. Ticking the logs below helps the admins find it."),
                     ));
                 }
                 Some(list) => {
-                    r.card("Your conversation");
+                    r.card(crate::locale::text("Your conversation"));
                     for m in list {
                         let mut row = item(st(m, "who"), st(m, "when")).text(st(m, "text")).tone(if bo(m, "admin") { "accent" } else { "" });
                         if !st(m, "files").is_empty() {
@@ -66,18 +66,18 @@ impl Screen for SupportPage {
                     }
                 }
             }
-            r.add_if(bo(&v, "resolved"), || note("The admins marked this solved. Write again if it isn't, and it opens again."));
-            r.card("Message");
-            r.add(area("message", "", self.text.clone()).placeholder("What went wrong, when, and on which server?"));
+            r.add_if(bo(&v, "resolved"), || note(crate::locale::text("The admins marked this solved. Write again if it isn't, and it opens again.")));
+            r.card(crate::locale::text("Message"));
+            r.add(area("message", "", self.text.clone()).placeholder(crate::locale::text("What went wrong, when, and on which server?")));
             r.add(note(format!("{}/{}", self.text.chars().count(), num(&v, "max_text"))));
-            r.add(switch("game_log", "The game's log (its last part, and the one before)", self.game_log && bo(&v, "has_game")).enabled(bo(&v, "has_game")));
-            r.add(switch("launcher_log", "The launcher's log", self.launcher_log));
-            r.add(note("Your PC's name, your user folder and your internet address are hidden in them first."));
+            r.add(switch("game_log", crate::locale::text("The game's log (its last part, and the one before)"), self.game_log && bo(&v, "has_game")).enabled(bo(&v, "has_game")));
+            r.add(switch("launcher_log", crate::locale::text("The launcher's log"), self.launcher_log));
+            r.add(note(crate::locale::text("Your PC's name, your user folder and your internet address are hidden in them first.")));
             let why = crate::support::support_check(self.text.clone());
             if bo(&v, "sending") {
-                r.add(working("Sending…"));
+                r.add(working(crate::locale::text("Sending…")));
             } else {
-                r.add(buttons(vec![super::b("send", "Send").kind("primary").enabled(why.is_none())]));
+                r.add(buttons(vec![super::b("send", crate::locale::text("Send")).kind("primary").enabled(why.is_none())]));
                 if let Some(why) = why.filter(|_| !self.text.trim().is_empty()) {
                     r.add(note(why));
                 }
@@ -86,21 +86,21 @@ impl Screen for SupportPage {
                 r.add(bad(e.clone()));
             }
         }
-        r.card("Something went wrong?");
+        r.card(crate::locale::text("Something went wrong?"));
         r.add(note(
-            "The report goes to your server's admins, with the game's and the launcher's logs; the checks are the Play screen's Status.",
+            crate::locale::text("The report goes to your server's admins, with the game's and the launcher's logs; the checks are the Play screen's Status."),
         ));
-        r.add(buttons(vec![super::b("feedback", "Send a report with the logs"), super::b("checks", "Run all checks")]));
-        r.card("Field manual");
+        r.add(buttons(vec![super::b("feedback", crate::locale::text("Send a report with the logs")), super::b("checks", crate::locale::text("Run all checks"))]));
+        r.card(crate::locale::text("Field manual"));
         for m in arr(&v, "manual") {
             if let (Some(name), Some(url)) = (m.get(0).and_then(|x| x.as_str()), m.get(1).and_then(|x| x.as_str())) {
                 r.add(buttons(vec![super::b(format!("link:{url}"), name).kind("link")]));
             }
         }
         PageView {
-            kicker: "The network's admins".into(),
-            title: "Support".into(),
-            summary: "Write to the community network's admins about anything that goes wrong. They answer here, and you're told when they do, here and in the game.".into(),
+            kicker: crate::locale::text("The network's admins").into(),
+            title: crate::locale::text("Support").into(),
+            summary: crate::locale::text("Write to the community network's admins about anything that goes wrong. They answer here, and you're told when they do, here and in the game.").into(),
             rows: r.done(),
             ..Default::default()
         }
