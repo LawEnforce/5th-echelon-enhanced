@@ -335,8 +335,8 @@ pub(crate) fn check_row(c: &core::CheckView) -> crate::CheckRow {
     crate::CheckRow {
         id: s(c.id),
         status: s(c.status),
-        title: s(crate::locale::text(&c.title)),
-        detail: s(&c.detail),
+        title: s(crate::locale::check_title(c.id, &c.title)),
+        detail: s(crate::locale::check_detail(c.id, &c.title, &c.detail)),
         fix_id: s(c.fix.map_or("", |f| f.0)),
         fix_label: s(crate::locale::text(c.fix.map_or("", |f| f.1))),
     }

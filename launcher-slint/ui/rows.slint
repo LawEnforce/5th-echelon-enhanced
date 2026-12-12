@@ -813,7 +813,7 @@ export component Page inherits Rectangle {
     background: Theme.bg;
     HorizontalLayout {
         if has-sections: Rectangle {
-            width: Layout.compact ? 200px : 220px;
+            width: Layout.compact ? 230px : 270px;
             background: Theme.rail;
             Rectangle { x: parent.width - 1px; width: 1px; background: Theme.line; }
             VerticalLayout {
@@ -822,10 +822,10 @@ export component Page inherits Rectangle {
                 spacing: 2px;
                 alignment: start;
                 Caps { text: root.kicker.to-uppercase(); color: Theme.accent; }
-                Text { text: root.title.to-uppercase(); font-family: Type.cond; font-weight: 700; font-size: Layout.compact ? 30px : 34px; color: Theme.fg; }
+                Text { text: root.title.to-uppercase(); font-family: Type.cond; font-weight: 700; font-size: Layout.compact ? 23px : 27px; color: Theme.fg; wrap: word-wrap; }
                 Rectangle { height: 12px; }
                 for s[i] in sections: Rectangle {
-                    height: 36px;
+                    height: 40px;
                     border-radius: 4px;
                     background: root.section-ids[i] == root.section ? Theme.selected : nta.has-hover ? Theme.control : transparent;
                     accessible-role: tab;
@@ -846,7 +846,7 @@ export component Page inherits Rectangle {
                         width: parent.width - 16px;
                         text: s;
                         vertical-alignment: center;
-                        overflow: elide;
+                        wrap: word-wrap;
                         color: root.section-ids[i] == root.section ? Theme.accent : Theme.soft;
                         font-weight: root.section-ids[i] == root.section ? 600 : 400;
                     }

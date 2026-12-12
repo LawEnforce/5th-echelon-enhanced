@@ -87,6 +87,35 @@ pub fn text(source: &str) -> &str {
         "As the system" => "Системна",
         "Starting" => "Запуск",
         "Dark, light, or as your system is; the title bar's button changes it too. The game's overlay follows it." => "Темна, світла або системна тема. Її також можна змінити кнопкою у заголовку вікна. Ігровий оверлей використовує цю саму тему.",
+        "Diagnostic build: client DLL not embedded" => "Діагностична збірка: клієнтську DLL не вбудовано",
+        "The game folder was found. This build does not contain the client DLL, so its compatibility cannot be checked. Use the official launcher to play." => "Папку гри знайдено. Ця збірка не містить клієнтської DLL, тому її сумісність неможливо перевірити. Для гри використовуйте офіційний лаунчер.",
+        "uplay_r1_loader.dll is missing. Verify the game's files in Steam or Ubisoft Connect." => "Файл uplay_r1_loader.dll відсутній. Перевірте файли гри у Steam або Ubisoft Connect.",
         _ => source,
     }
+}
+
+pub fn check_title(id: &str, title: &str) -> String {
+    if id == "client" && !cfg!(feature = "embed-dll") && title == "Game files incomplete" {
+        return text("Diagnostic build: client DLL not embedded").into();
+    }
+    if id == "vpn" && UKRAINIAN.load(Ordering::Relaxed) {
+        if let Some(vpn) = title.strip_prefix("Playing through ") {
+            return format!("Гра через {vpn}");
+        }
+    }
+    text(title).into()
+}
+
+pub fn check_detail(id: &str, title: &str, detail: &str) -> String {
+    if id == "client" && !cfg!(feature = "embed-dll") && title == "Game files incomplete" {
+        return text("The game folder was found. This build does not contain the client DLL, so its compatibility cannot be checked. Use the official launcher to play.").into();
+    }
+    if id == "vpn" && UKRAINIAN.load(Ordering::Relaxed) {
+        if let Some(connection) = detail.strip_prefix("Your connection to ").and_then(|s| s.strip_suffix(". It works, but adds delay, and your matches go through the server's relay. Turn it off while you play to connect directly, then check again.")) {
+            if let Some((ip, vpn)) = connection.split_once(" goes through ") {
+                return format!("Ваше з’єднання з {ip} проходить через {vpn}. Це працює, але збільшує затримку, а матчі проходять через ретранслятор сервера. Вимкніть VPN під час гри для прямого з’єднання, потім перевірте ще раз.");
+            }
+        }
+    }
+    text(detail).into()
 }

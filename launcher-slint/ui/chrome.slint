@@ -144,7 +144,7 @@ component MenuItem inherits Rectangle {
     in property <bool> compact;
     callback clicked();
     forward-focus: fs;
-    width: 64px;
+    width: 88px;
     height: compact ? 48px : 58px;
     border-radius: 8px;
     background: on ? Theme.selected : ta.has-hover ? Theme.control : transparent;
@@ -215,7 +215,7 @@ export component SideMenu inherits Rectangle {
     in property <string> release;
     callback go(string);
     callback whats-new();
-    width: 80px;
+    width: 104px;
     background: Theme.rail;
     // A short window: the entries closer, so the menu never runs into itself (the window's
     // height, from AppWindow: the menu's own would loop through its layout).

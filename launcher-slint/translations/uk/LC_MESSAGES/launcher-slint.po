@@ -69,7 +69,7 @@ msgstr "Чат"
 
 msgctxt "launcher"
 msgid "Check again"
-msgstr "Перевірити ще раз"
+msgstr "Повторити"
 
 msgctxt "launcher"
 msgid "Checking…"
@@ -85,7 +85,7 @@ msgstr "Спільна гра та «Шпигуни проти найманці�
 
 msgctxt "launcher"
 msgid "Connection test"
-msgstr "Перевірка з’єднання"
+msgstr "Тест з’єднання"
 
 msgctxt "launcher"
 msgid "Current"
