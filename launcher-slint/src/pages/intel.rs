@@ -42,7 +42,7 @@ impl Screen for IntelPage {
             if info.game_dir.is_none() {
                 r.add(note(crate::locale::text("Find the game first (Play).")));
             } else if let Some(server) = &info.server {
-                r.add(note(format!("From {server}, as the game's news screen shows it")));
+                r.add(note(if crate::locale::is_uk() { format!("Із сервера {server}, як на екрані новин гри") } else { format!("From {server}, as the game's news screen shows it") }));
                 let news = crate::core::news_items(&core);
                 if news.is_empty() {
                     r.add(mark(crate::locale::text("No briefings"), crate::locale::text("This server hasn't any news right now.")));
@@ -53,7 +53,7 @@ impl Screen for IntelPage {
                     for (i, (t, ..)) in news.iter().enumerate() {
                         r.add(
                             item(t.clone(), "").on(i == self.open).button(
-                                super::b(format!("open:{i}"), if i == self.open { crate::locale::text("Reading") } else { crate::locale::text("Read") })
+                                super::b(format!("open:{i}"), if i == self.open { if crate::locale::is_uk() { "Перегляд" } else { "Reading" } } else { crate::locale::text("Read") })
                                     .kind("fix")
                                     .enabled(i != self.open),
                             ),
@@ -62,11 +62,11 @@ impl Screen for IntelPage {
                 }
                 if let Some((t, body, link)) = news.get(self.open) {
                     r.card(t);
-                    r.add(note(format!("Briefing {} of {}", self.open + 1, news.len())).tone("accent"));
+                    r.add(note(if crate::locale::is_uk() { format!("Брифінг {} із {}", self.open + 1, news.len()) } else { format!("Briefing {} of {}", self.open + 1, news.len()) }).tone("accent"));
                     r.add_if(!body.is_empty(), || text(body.clone()));
                     // Where the server's link goes, said on the button before it's opened.
                     if let Some(host) = crate::core::link_host(link).filter(|_| link.starts_with("https://")) {
-                        r.add(buttons(vec![super::b(format!("link:{link}"), format!("Read more on {host}")).kind("link")]));
+                        r.add(buttons(vec![super::b(format!("link:{link}"), if crate::locale::is_uk() { format!("Докладніше на {host}") } else { format!("Read more on {host}") }).kind("link")]));
                     }
                 }
             } else {
@@ -78,7 +78,7 @@ impl Screen for IntelPage {
             r.add(note(if as_of.is_empty() {
                 crate::locale::text("What's being built for 5th Echelon Enhanced, and what's next.").to_string()
             } else {
-                format!("What's being built for 5th Echelon Enhanced, as of {as_of}.")
+                if crate::locale::is_uk() { format!("Що розробляється для 5th Echelon Enhanced станом на {as_of}.") } else { format!("What's being built for 5th Echelon Enhanced, as of {as_of}.") }
             }));
             let lanes = arr(&road, "lanes");
             let error = st(&road, "error");

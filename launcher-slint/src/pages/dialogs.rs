@@ -256,7 +256,7 @@ impl Account {
         let moved_to = self.moved_to.clone();
         if moved_to.is_some() {
             server.own = false;
-            server.kind = "One of the network's relays".into();
+            server.kind = crate::locale::text("One of the network's relays").into();
         }
         let taken_from_start = matches!(self.checks.values().next(), Some(Ok(launcher::flow::NameCheck::Taken(_)))) && self.checks.len() == 1;
         let mut r = Rows::default();
@@ -265,7 +265,7 @@ impl Account {
         } else {
             format!(" · 5th Echelon {}", self.version)
         };
-        let ping = self.ping.map_or("no answer".to_string(), |p| format!("{p} ms"));
+        let ping = self.ping.map_or(crate::locale::text("no answer").to_string(), |p| format!("{p} ms"));
         r.add(item(server.place.clone(), format!("{}{version}", server.kind)).text(ping).tone("accent"));
         r.add(note(if let Some(to) = &moved_to {
             format!(
@@ -280,15 +280,15 @@ impl Account {
         if let Some(Err(e)) = &self.probed {
             r.add(warn(e.clone()));
         }
-        r.add(field("name", "Your name", self.name.clone()));
+        r.add(field("name", crate::locale::text("Your name"), self.name.clone()));
         let state = self.checks.get(&name);
         if !name.is_empty() {
             match state {
                 Some(Ok(launcher::flow::NameCheck::Free)) => {
-                    r.add(result("Free", "ok", ""));
+                    r.add(result(crate::locale::text("Free"), "ok", ""));
                 }
                 Some(Ok(launcher::flow::NameCheck::Taken(_))) => {
-                    r.add(result("Taken on this server", "fail", ""));
+                    r.add(result(crate::locale::text("Taken on this server"), "fail", ""));
                 }
                 Some(Ok(launcher::flow::NameCheck::NotAllowed(why))) => {
                     r.add(result(why.clone(), "fail", ""));
@@ -297,7 +297,7 @@ impl Account {
                     r.add(note(format!("Couldn't check it: {e}")));
                 }
                 None if self.api.is_some() => {
-                    r.add(working("Checking…"));
+                    r.add(working(crate::locale::text("Checking…")));
                 }
                 None => {}
             }
@@ -316,7 +316,7 @@ impl Account {
         let ready = !name.is_empty() && !matches!(state, Some(Ok(launcher::flow::NameCheck::Taken(_) | launcher::flow::NameCheck::NotAllowed(_))));
         let cancel = match (&server.current, server.own) {
             (Some(current), false) => format!("Stay on {current}"),
-            _ => "Cancel".into(),
+            _ => crate::locale::text("Cancel").into(),
         };
         let mut row = buttons(vec![
             super::b("close", cancel),
@@ -324,8 +324,8 @@ impl Account {
                 "create",
                 match (&moved_to, server.own) {
                     (Some(to), _) => format!("Connect to {to}"),
-                    (None, true) => "Create account and connect".into(),
-                    (None, false) => "Create account".into(),
+                    (None, true) => crate::locale::text("Create account and connect").into(),
+                    (None, false) => crate::locale::text("Create account").into(),
                 },
             )
             .kind("primary")
@@ -340,7 +340,7 @@ impl Account {
                 } else if server.own {
                     format!("Connect to {}", self.server)
                 } else {
-                    "Choose your name on this server".into()
+                    crate::locale::text("Choose your name on this server").into()
                 },
                 rows: r.done(),
                 ..Default::default()
@@ -370,23 +370,23 @@ pub(crate) fn whats_new(v: &Value) -> DialogView {
     ));
     let thanks = st(newest, "thanks");
     if !thanks.is_empty() {
-        r.card("Thanks to your reports");
+        r.card(crate::locale::text("Thanks to your reports"));
         r.add(text(format!("{thanks} sent reports from the launcher: much of this release came from them.")));
-        r.add(note("Send yours from Settings › Feedback."));
+        r.add(note(crate::locale::text("Send yours from Settings › Feedback.")));
     }
-    r.card(&if skipped { format!("In {}", st(newest, "version")) } else { "New".into() });
+    r.card(&if skipped { format!("In {}", st(newest, "version")) } else { crate::locale::text("New").into() });
     let community = launcher::prefs::Prefs::directory().as_deref().is_some_and(launcher::prefs::Prefs::is_community);
     let mut offered = false;
     for it in arr(newest, "new") {
         let mut row = item(st(it, "title"), st(it, "text"));
         if bo(it, "community") {
-            row.text = "Community network".into();
+            row.text = crate::locale::text("Community network").into();
         }
         r.add(row);
         if !community && bo(it, "community") && !offered {
             offered = true;
-            r.add(note("Your launcher uses another network, which doesn't have these."));
-            r.add(buttons(vec![super::b("community", "Switch to the community network ›").kind("link")]));
+            r.add(note(crate::locale::text("Your launcher uses another network, which doesn't have these.")));
+            r.add(buttons(vec![super::b("community", crate::locale::text("Switch to the community network ›")).kind("link")]));
         }
     }
     let fixed = arr(newest, "fixed");
@@ -407,7 +407,7 @@ pub(crate) fn whats_new(v: &Value) -> DialogView {
             }
         }
     } else if !fixed.is_empty() {
-        r.card("Fixed");
+        r.card(crate::locale::text("Fixed"));
         for f in fixed {
             r.add(text(format!(
                 "• {}{}",
@@ -418,15 +418,15 @@ pub(crate) fn whats_new(v: &Value) -> DialogView {
     }
     let notes = arr(v, "notes");
     let (label, url) = (
-        notes.first().and_then(Value::as_str).unwrap_or("Release notes"),
+        notes.first().and_then(Value::as_str).unwrap_or(crate::locale::text("Release notes")),
         notes.get(1).and_then(Value::as_str).unwrap_or_default(),
     );
     r.out();
     // Supporting the community servers: under the notes, small, so the release still leads.
     r.add(
         super::support(
-            "Support the community servers",
-            "Free, always. If you'd like to chip in towards hosting, you can on Ko-fi. Entirely optional, no perks.",
+            crate::locale::text("Support the community servers"),
+            crate::locale::text("Free, always. If you'd like to chip in towards hosting, you can on Ko-fi. Entirely optional, no perks."),
             "",
             "",
             true,
@@ -434,13 +434,13 @@ pub(crate) fn whats_new(v: &Value) -> DialogView {
         .button(super::b(super::KOFI_ID, "Ko-fi").kind("plain")),
     );
     r.add(space());
-    let mut row = buttons(vec![super::b(format!("link:{url}"), label).kind("link"), super::b("done", "Got it").kind("primary")]);
+    let mut row = buttons(vec![super::b(format!("link:{url}"), label).kind("link"), super::b("done", crate::locale::text("Got it")).kind("primary")]);
     row.tone = "end";
     r.add(row);
     DialogView {
         page: PageView {
-            kicker: "Updated".into(),
-            title: "What's new".into(),
+            kicker: crate::locale::text("Updated").into(),
+            title: crate::locale::text("What's new").into(),
             rows: r.done(),
             ..Default::default()
         },
@@ -452,20 +452,20 @@ pub(crate) fn whats_new(v: &Value) -> DialogView {
 fn closing(waiting: bool) -> DialogView {
     let mut r = Rows::default();
     r.add(note(
-        "Wait and the launcher closes as soon as it's sent, or close now and it's sent the next time you start the launcher.",
+        crate::locale::text("Wait and the launcher closes as soon as it's sent, or close now and it's sent the next time you start the launcher."),
     ));
     if waiting {
-        r.add(working("Waiting for it to send…"));
+        r.add(working(crate::locale::text("Waiting for it to send…")));
     }
     let mut row = buttons(vec![
-        super::b("now", "Close now, send it next time"),
-        super::b("wait", "Wait, then close").kind("primary").enabled(!waiting),
+        super::b("now", crate::locale::text("Close now, send it next time")),
+        super::b("wait", crate::locale::text("Wait, then close")).kind("primary").enabled(!waiting),
     ]);
     row.tone = "end";
     r.add(row);
     DialogView {
         page: PageView {
-            title: "Your report is still sending".into(),
+            title: crate::locale::text("Your report is still sending").into(),
             rows: r.done(),
             ..Default::default()
         },
@@ -497,7 +497,7 @@ impl Questions {
             r.add(text(d::PRIVATE));
             if let Some(example) = &self.example {
                 r.add(code(if example.is_empty() {
-                    "Nothing yet: your game hasn't written a log here.".to_string()
+                    crate::locale::text("Nothing yet: your game hasn't written a log here.").to_string()
                 } else {
                     example.join("\n")
                 }));
@@ -505,16 +505,16 @@ impl Questions {
             r.add(note(d::LATER));
             let mut row = Vec::new();
             if self.example.is_none() {
-                row.push(super::b("example", "Show me an example").kind("link"));
+                row.push(super::b("example", crate::locale::text("Show me an example")).kind("link"));
             }
             // The two answers alike: neither is the one to pick.
-            row.push(super::b("keep", "Keep sending"));
-            row.push(super::b("off", "Turn it off"));
+            row.push(super::b("keep", crate::locale::text("Keep sending")));
+            row.push(super::b("off", crate::locale::text("Turn it off")));
             let mut row = buttons(row);
             row.tone = "end";
             r.add(row);
         } else {
-            title = "New game options".to_string();
+            title = crate::locale::text("New game options").to_string();
             r.add(note(o::intro(&pending)));
             let choices = self.choices.get_or_insert_with(|| offered.clone());
             if choices.len() != pending.len() {
@@ -526,18 +526,18 @@ impl Questions {
                     row = row.enabled(false);
                     row.text = badge.to_uppercase();
                 } else if op.recommended {
-                    row.text = "RECOMMENDED".into();
+                    row.text = crate::locale::text("RECOMMENDED").into();
                 }
                 r.add(row);
             }
             r.add(note(o::LATER));
-            let mut row = buttons(vec![super::b("save", "Save choices").kind("primary")]);
+            let mut row = buttons(vec![super::b("save", crate::locale::text("Save choices")).kind("primary")]);
             row.tone = "end";
             r.add(row);
         }
         DialogView {
             page: PageView {
-                kicker: "Before you play".into(),
+                kicker: crate::locale::text("Before you play").into(),
                 title,
                 rows: r.done(),
                 ..Default::default()
@@ -562,7 +562,7 @@ impl Questions {
                 let pending = launcher::new_options::pending(Some(game));
                 if let Some(choices) = self.choices.take().filter(|c| c.len() == pending.len()) {
                     launcher::new_options::save(game, notices, &pending, &choices);
-                    notices.info("Saved. Settings › Game changes them any time.");
+                    notices.info(crate::locale::text("Saved. Settings › Game changes them any time."));
                 }
             }
             _ => {}
@@ -593,21 +593,21 @@ impl FeedbackAsk {
         r.add(segments(
             "good",
             "",
-            &[("good".into(), "Good".into()), ("bad".into(), "Not great".into())],
+            &[("good".into(), crate::locale::text("Good").into()), ("bad".into(), crate::locale::text("Not great").into())],
             match self.good {
                 Some(true) => "good",
                 Some(false) => "bad",
                 None => "",
             },
         ));
-        r.add(bold("What went wrong? (tick any)"));
+        r.add(bold(crate::locale::text("What went wrong? (tick any)")));
         for (id, label) in pairs(arr(&ask, "problems")) {
             r.add(switch(format!("problem:{id}"), label, self.problems.contains(&id)));
         }
-        r.add(area("comment", "Anything else? (who you played with, what you were doing)", self.comment.clone()).lines_height(80.0));
+        r.add(area("comment", crate::locale::text("Anything else? (who you played with, what you were doing)"), self.comment.clone()).lines_height(80.0));
         let attach = self.attach.unwrap_or(true);
-        r.add(switch("attach", "Send my logs too", attach));
-        r.add(note("Your PC's name, your user folder and your internet address are hidden before they're sent."));
+        r.add(switch("attach", crate::locale::text("Send my logs too"), attach));
+        r.add(note(crate::locale::text("Your PC's name, your user folder and your internet address are hidden before they're sent.")));
         if attach {
             let files: Vec<String> = arr(&ask, "files")
                 .iter()
@@ -616,16 +616,16 @@ impl FeedbackAsk {
             r.add_if(!files.is_empty(), || note(format!("What's sent: {}", files.join(", "))));
         }
         let can_send = self.good.is_some() || !self.problems.is_empty() || !self.comment.trim().is_empty();
-        let mut acts = vec![super::b("send", "Send").kind("primary").enabled(can_send), super::b("later", "Not now")];
+        let mut acts = vec![super::b("send", crate::locale::text("Send")).kind("primary").enabled(can_send), super::b("later", crate::locale::text("Not now"))];
         if !bo(&ask, "manual") {
-            acts.push(super::b("never", "Don't ask again"));
+            acts.push(super::b("never", crate::locale::text("Don't ask again")));
         }
         let mut row = buttons(acts);
         row.tone = "end";
         r.add(row);
         DialogView {
             page: PageView {
-                title: "How did that go?".into(),
+                title: crate::locale::text("How did that go?").into(),
                 rows: r.done(),
                 ..Default::default()
             },

@@ -233,9 +233,9 @@ impl ChatPage {
             "global" if !bo(v, "may_post_global") => crate::locale::text("You can read Global; posting opens soon").to_string(),
             "global" => crate::locale::text("Say something to everyone…").to_string(),
             "lobby" => crate::locale::text("Say something to your lobby…").to_string(),
-            _ => format!("Message {with_name}…"),
+            _ => if crate::locale::is_uk() { format!("Написати: {with_name}…") } else { format!("Message {with_name}…") },
         });
-        view.rules = s(format!("Enter sends. {}", st(v, "rules")));
+        view.rules = s(format!("{} {}", crate::locale::text("Enter sends."), crate::locale::text(&st(v, "rules"))));
         if self.tab == "global" && !bo(v, "may_post_global") {
             notes.push(note(st(v, "global_wait"), "", false));
         }
@@ -304,7 +304,8 @@ impl ChatPage {
             let (day, at) = (st(m, "day"), num(m, "at") as i64);
             let new_day = last_day.as_ref().is_none_or(|d| *d != day);
             if new_day {
-                let text = if last_day.is_none() { format!("{day}{suffix}") } else { day.clone() };
+                let shown_day = crate::locale::text(&day);
+                let text = if last_day.is_none() { format!("{shown_day}{suffix}") } else { shown_day.to_owned() };
                 lines.push(crate::ChatLine {
                     kind: s("day"),
                     key: s(format!("day:{}:{id}", if event { "e" } else { "m" })),
@@ -320,7 +321,7 @@ impl ChatPage {
                     kind: s("system"),
                     key: s(format!("event:{id}")),
                     time: s(st(m, "time")),
-                    text: s(format!("▸ {who} {} the lobby", if bo(m, "joined") { "joined" } else { "left" })),
+                    text: s(if crate::locale::is_uk() { format!("▸ {who} — {}", if bo(m, "joined") { "приєднання до лобі" } else { "вихід із лобі" }) } else { format!("▸ {who} {} the lobby", if bo(m, "joined") { "joined" } else { "left" }) }),
                     ..Default::default()
                 });
                 last = None;

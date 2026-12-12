@@ -72,18 +72,18 @@ impl Screen for SetupPage {
         const WHAT: &str = "The launcher sets everything up and keeps the game's original files, so you can undo it any time. You need your own copy of the game.";
         // What it is goes under the title, with the mark, in the page's head (the setup's
         // layout: a dialog's width, centred both ways).
-        let steps: Vec<(String, String)> = STEPS.iter().enumerate().map(|(i, n)| (i.to_string(), format!("{}  {n}", i + 1))).collect();
-        r.add(segments("steps", format!("Step {} of {}", step + 1, STEPS.len()), &steps, &step.to_string()));
+        let steps: Vec<(String, String)> = STEPS.iter().enumerate().map(|(i, n)| (i.to_string(), format!("{}  {}", i + 1, crate::locale::text(n)))).collect();
+        r.add(segments("steps", if crate::locale::is_uk() { format!("Крок {} із {}", step + 1, STEPS.len()) } else { format!("Step {} of {}", step + 1, STEPS.len()) }, &steps, &step.to_string()));
         match step {
             0 => {
-                r.card("Find Splinter Cell: Blacklist");
-                r.add(note("It wasn't in Steam, Ubisoft Connect or the usual folders. Choose the folder you installed it to."));
-                r.add(buttons(vec![super::b("pick", "Choose folder…").kind("primary"), super::b("find", "Look again")]));
+                r.card(crate::locale::text("Find Splinter Cell: Blacklist"));
+                r.add(note(crate::locale::text("It wasn't in Steam, Ubisoft Connect or the usual folders. Choose the folder you installed it to.")));
+                r.add(buttons(vec![super::b("pick", crate::locale::text("Choose folder…")).kind("primary"), super::b("find", crate::locale::text("Look again"))]));
             }
             1 => {
-                r.card("Choose a server");
-                r.add(note("Pick the closest server, or type a server's or a network's address. Connecting also installs the 5th Echelon client, keeping the game's original file so you can undo it."));
-                r.add(item("Splinter Cell: Blacklist found", info.game_dir.clone().unwrap_or_default()).tone("ok"));
+                r.card(crate::locale::text("Choose a server"));
+                r.add(note(crate::locale::text("Pick the closest server, or type a server's or a network's address. Connecting also installs the 5th Echelon client, keeping the game's original file so you can undo it.")));
+                r.add(item(crate::locale::text("Splinter Cell: Blacklist found"), info.game_dir.clone().unwrap_or_default()).tone("ok"));
                 let servers = crate::core::servers(&core, false);
                 if let Some(best) = servers.rows.iter().find(|r| r.best) {
                     if self.server.trim().is_empty() || !self.typed {
@@ -91,76 +91,76 @@ impl Screen for SetupPage {
                     }
                 }
                 if servers.network.is_some() && servers.rows.is_empty() {
-                    r.add(note("The directory lists no servers right now."));
+                    r.add(note(crate::locale::text("The directory lists no servers right now.")));
                 }
                 for s in &servers.rows {
                     let chosen = self.server.trim() == s.host;
                     let mut sub = format!("{} · {} online", s.host, s.players);
                     if s.best {
-                        sub.push_str(" · Best for you");
+                        sub.push_str(crate::locale::text(" · Best for you"));
                     } else if s.friends_only {
-                        sub.push_str(" · Friends only");
+                        sub.push_str(crate::locale::text(" · Friends only"));
                     }
                     if !s.playing.is_empty() {
                         sub = format!("{}\n{sub}", s.playing);
                     }
-                    let ping = s.ping.map_or("no answer".into(), |p| format!("{p} ms"));
+                    let ping = s.ping.map_or(crate::locale::text("no answer").into(), |p| format!("{p} ms"));
                     r.add(
                         item(s.title.clone(), sub).text(ping).on(chosen).tone(if chosen { "accent" } else { "" }).button(
-                            super::b(format!("pick:{}", s.host), if chosen { "Chosen" } else { "Choose" })
+                            super::b(format!("pick:{}", s.host), if chosen { crate::locale::text("Chosen") } else { crate::locale::text("Choose") })
                                 .kind("fix")
                                 .enabled(!chosen && !info.connecting),
                         ),
                     );
                 }
                 r.add(
-                    field("server", "Or a server's address", self.server.clone())
-                        .placeholder("play.example.org or 192.168.1.20")
+                    field("server", crate::locale::text("Or a server's address"), self.server.clone())
+                        .placeholder(crate::locale::text("play.example.org or 192.168.1.20"))
                         .enabled(!info.connecting),
                 );
                 let mut row = Vec::new();
                 if servers.network.is_some() {
-                    row.push(super::b("ping", "Ping again"));
+                    row.push(super::b("ping", crate::locale::text("Ping again")));
                 }
-                row.push(super::b("lan", "Find on my network"));
+                row.push(super::b("lan", crate::locale::text("Find on my network")));
                 r.add(buttons(row));
                 if self.lan.len() > 1 {
-                    r.add(note("Several servers answered on this network. Choose the one you want:"));
+                    r.add(note(crate::locale::text("Several servers answered on this network. Choose the one you want:")));
                     r.add(buttons(self.lan.iter().map(|ip| super::b(format!("pick:{ip}"), ip.clone())).collect()));
                 } else if self.looked && self.lan.is_empty() {
-                    r.add(note("No server answered on this network."));
+                    r.add(note(crate::locale::text("No server answered on this network.")));
                 }
                 if let Some(n) = &servers.note {
                     r.add(note(n.clone()));
                 }
                 if info.connecting {
-                    r.add(working("Connecting…"));
+                    r.add(working(crate::locale::text("Connecting…")));
                 } else {
-                    let mut go = vec![super::b("connect", "Connect").kind("primary").enabled(!self.server.trim().is_empty())];
+                    let mut go = vec![super::b("connect", crate::locale::text("Connect")).kind("primary").enabled(!self.server.trim().is_empty())];
                     if info.server.is_some() {
-                        go.push(super::b("cancel", "Cancel"));
+                        go.push(super::b("cancel", crate::locale::text("Cancel")));
                     }
                     r.add(buttons(go));
                 }
             }
             2 => {
                 let (server, taken) = self.naming.clone().unwrap_or_default();
-                r.card("Pick your name");
+                r.card(crate::locale::text("Pick your name"));
                 r.add(note(format!(
                     "You don't have an account on {server} yet. Choose the name other players will see; your identity signs you in to it from now on."
                 )));
                 r.add_if(taken, || warn(format!("Someone on {server} already has that name: choose another.")));
                 r.add(
-                    field("nick", "Your name", self.nick.clone())
-                        .placeholder("what other players see")
+                    field("nick", crate::locale::text("Your name"), self.nick.clone())
+                        .placeholder(crate::locale::text("what other players see"))
                         .enabled(!info.connecting),
                 );
                 if info.connecting {
-                    r.add(working("Creating your account…"));
+                    r.add(working(crate::locale::text("Creating your account…")));
                 } else {
-                    let mut go = vec![super::b("create", "Create account").kind("primary").enabled(!self.nick.trim().is_empty())];
+                    let mut go = vec![super::b("create", crate::locale::text("Create account")).kind("primary").enabled(!self.nick.trim().is_empty())];
                     if info.server.is_some() {
-                        go.push(super::b("cancel", "Cancel"));
+                        go.push(super::b("cancel", crate::locale::text("Cancel")));
                     }
                     r.add(buttons(go));
                 }
@@ -179,26 +179,26 @@ impl Screen for SetupPage {
                 if choices.len() != pending.len() {
                     *choices = offered.clone();
                 }
-                r.card("Game options");
-                r.add(note(INTRO_SETUP));
+                r.card(crate::locale::text("Game options"));
+                r.add(note(crate::locale::text(INTRO_SETUP)));
                 for (i, o) in pending.iter().enumerate() {
                     let mut row = switch(format!("option:{i}"), o.title, choices[i]).sub(blocked[i].map_or(o.text, |b| b.1));
                     if let Some((badge, _)) = blocked[i] {
                         row = row.enabled(false);
                         row.text = badge.to_uppercase();
                     } else if o.recommended {
-                        row.text = "RECOMMENDED".into();
+                        row.text = crate::locale::text("RECOMMENDED").into();
                     }
                     r.add(row);
                 }
                 r.add(note(launcher::new_options::LATER));
-                r.add(buttons(vec![super::b("options", "Continue").kind("primary")]));
+                r.add(buttons(vec![super::b("options", crate::locale::text("Continue")).kind("primary")]));
             }
         }
         PageView {
-            kicker: "Operative setup".into(),
-            title: "Get online in a minute".into(),
-            summary: WHAT.into(),
+            kicker: crate::locale::text("Operative setup").into(),
+            title: crate::locale::text("Get online in a minute").into(),
+            summary: crate::locale::text(WHAT).into(),
             rows: r.done(),
             layout: "setup",
             ..Default::default()

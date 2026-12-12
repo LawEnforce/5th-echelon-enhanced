@@ -81,8 +81,8 @@ impl HostPage {
         }
         let locked = running || starting;
         let mut view = PageView {
-            kicker: "Servers · host on this PC".into(),
-            title: "Host a server".into(),
+            kicker: crate::locale::text("Servers · host on this PC").into(),
+            title: crate::locale::text("Host a server").into(),
             ..Default::default()
         };
         if !found {
@@ -95,14 +95,14 @@ impl HostPage {
                     st(v, "exe_name")
                 ),
             )
-            .sub("Signed like every release, and checked before it runs.");
+            .sub(crate::locale::text("Signed like every release, and checked before it runs."));
             if bo(v, "downloading") {
                 r.add(get);
-                r.add(working("Downloading…"));
+                r.add(working(crate::locale::text("Downloading…")));
             } else {
                 get.buttons = vec![
-                    super::b("download", "Download the server").kind("primary"),
-                    super::b("releases", "Release notes").kind("link"),
+                    super::b("download", crate::locale::text("Download the server")).kind("primary"),
+                    super::b("releases", crate::locale::text("Release notes")).kind("link"),
                 ];
                 r.add(get);
             }
@@ -115,16 +115,16 @@ impl HostPage {
             return view;
         }
         view.status = if starting {
-            ("Starting…".into(), "warn")
+            (crate::locale::text("Starting…").into(), "warn")
         } else if running {
             (format!("Running · {}", v.get("uptime").and_then(Value::as_u64).map_or("just now".into(), uptime)), "ok")
         } else {
-            ("Stopped".into(), "")
+            (crate::locale::text("Stopped").into(), "")
         };
         view.actions = vec![if running {
-            super::b("stop", "Stop")
+            super::b("stop", crate::locale::text("Stop"))
         } else {
-            super::b("start", if starting { "Starting…" } else { "Start server" }).kind("primary").enabled(!starting)
+            super::b("start", if starting { crate::locale::text("Starting…") } else { crate::locale::text("Start server") }).kind("primary").enabled(!starting)
         }];
         // The managed server's lists: this PC's while it runs, or another's connected to.
         let live = !managing.is_empty();
@@ -161,7 +161,7 @@ impl HostPage {
                 }
                 let mut strip = line(said.join(" · "));
                 if locked {
-                    strip = strip.button(super::b("settings", if self.settings_open { "Hide settings" } else { "Settings" }).kind("link"));
+                    strip = strip.button(super::b("settings", if self.settings_open { crate::locale::text("Hide settings") } else { crate::locale::text("Settings") }).kind("link"));
                 }
                 left.add(strip);
             }
@@ -203,29 +203,29 @@ impl HostPage {
 
     /// The settings, to change while it's stopped: the network and the community API.
     fn settings(&self, v: &Value, r: &mut Rows) {
-        let mut adapters = vec![(String::new(), "Every address".to_string())];
+        let mut adapters = vec![(String::new(), crate::locale::text("Every address").to_string())];
         for a in arr(v, "adapters") {
             if let (Some(name), Some(ip)) = (a.get(0).and_then(Value::as_str), a.get(1).and_then(Value::as_str)) {
                 adapters.push((ip.to_string(), format!("{ip} · {name}")));
             }
         }
         let listen = self.listen.clone().unwrap_or_else(|| st(v, "listen"));
-        r.card("Network");
-        r.add(choice("listen", "Listen on", &adapters, &listen));
-        r.add(field("public_ip", "Public address", self.public_ip.clone()).placeholder("only behind NAT"));
+        r.card(crate::locale::text("Network"));
+        r.add(choice("listen", crate::locale::text("Listen on"), &adapters, &listen));
+        r.add(field("public_ip", crate::locale::text("Public address"), self.public_ip.clone()).placeholder(crate::locale::text("only behind NAT")));
         let trusted = self.trusted.clone().unwrap_or_else(|| st(v, "trusted_subnet"));
-        r.add(field("trusted", "Trusted subnet", trusted).placeholder("e.g. 10.8.0.0/16, the VPN players use"));
+        r.add(field("trusted", crate::locale::text("Trusted subnet"), trusted).placeholder(crate::locale::text("e.g. 10.8.0.0/16, the VPN players use")));
         r.add(note(
             "Players connecting from the trusted subnet always advertise the address the server sees, fixing joins when the game picks the wrong adapter.",
         ));
         if let Some(on) = self.api {
-            r.card("Community API · port 80, for launchers and the overlay");
-            r.add(switch("api:0", "Server info", on[0]));
-            r.add(switch("api:1", "Who's online", on[1]).sub("Shares every username and what online players are doing."));
+            r.card(crate::locale::text("Community API · port 80, for launchers and the overlay"));
+            r.add(switch("api:0", crate::locale::text("Server info"), on[0]));
+            r.add(switch("api:1", crate::locale::text("Who's online"), on[1]).sub(crate::locale::text("Shares every username and what online players are doing.")));
             r.add(
-                switch("api:2", "Sign-up for tools", on[2]).sub("Lets tools create accounts through /api/register (rate-limited). Refused when every account needs an identity."),
+                switch("api:2", crate::locale::text("Sign-up for tools"), on[2]).sub(crate::locale::text("Lets tools create accounts through /api/register (rate-limited). Refused when every account needs an identity.")),
             );
-            r.add(switch("api:3", "Unhandled calls (development)", on[3]));
+            r.add(switch("api:3", crate::locale::text("Unhandled calls (development)"), on[3]));
         }
     }
 
@@ -233,14 +233,14 @@ impl HostPage {
     fn summary(&self, v: &Value, r: &mut Rows) {
         let listen = self.listen.clone().unwrap_or_else(|| st(v, "listen"));
         let trusted = self.trusted.clone().unwrap_or_else(|| st(v, "trusted_subnet"));
-        r.card("Settings · locked while it runs");
-        r.add(pair("Listen on", if listen.is_empty() { "Every address".into() } else { listen }, false));
+        r.card(crate::locale::text("Settings · locked while it runs"));
+        r.add(pair(crate::locale::text("Listen on"), if listen.is_empty() { crate::locale::text("Every address").into() } else { listen }, false));
         if !self.public_ip.trim().is_empty() {
-            r.add(pair("Public address", self.public_ip.trim(), true));
+            r.add(pair(crate::locale::text("Public address"), self.public_ip.trim(), true));
         }
-        r.add(pair("Trusted subnet", if trusted.trim().is_empty() { "None".into() } else { trusted }, false));
+        r.add(pair(crate::locale::text("Trusted subnet"), if trusted.trim().is_empty() { crate::locale::text("None").into() } else { trusted }, false));
         if let Some(on) = self.api {
-            let names: Vec<&str> = ["Server info", "who's online", "sign-up for tools", "unhandled calls"]
+            let names: Vec<&str> = [crate::locale::text("Server info"), "who's online", "sign-up for tools", "unhandled calls"]
                 .iter()
                 .zip(on)
                 .filter(|(_, on)| *on)
@@ -251,7 +251,7 @@ impl HostPage {
             if let Some(first) = list.get(..1) {
                 list = first.to_uppercase() + &list[1..];
             }
-            r.add(pair("Community API", list, false));
+            r.add(pair(crate::locale::text("Community API"), list, false));
         }
     }
 
@@ -262,7 +262,7 @@ impl HostPage {
         let (local, more) = if !listen.is_empty() {
             (listen, 0)
         } else {
-            (ips.first().cloned().unwrap_or_else(|| "This PC".into()), ips.len().saturating_sub(1))
+            (ips.first().cloned().unwrap_or_else(|| crate::locale::text("This PC").into()), ips.len().saturating_sub(1))
         };
         let local_line = if short {
             String::new()
@@ -272,28 +272,28 @@ impl HostPage {
                 if more == 1 { "" } else { "es" }
             )
         } else {
-            "Launchers on this network find it by themselves.".into()
+            crate::locale::text("Launchers on this network find it by themselves.").into()
         };
         let public = self.public_ip.trim();
-        r.card("How players reach you");
+        r.card(crate::locale::text("How players reach you"));
         r.add(stats(
             &[
                 ("On your network", local, local_line),
                 if public.is_empty() {
                     (
                         "Over the internet",
-                        "Not set".into(),
+                        crate::locale::text("Not set").into(),
                         if short {
-                            "Behind a router: set its public address.".into()
+                            crate::locale::text("Behind a router: set its public address.").into()
                         } else {
-                            "Behind a router, set the public address (with its ports forwarded) for players elsewhere.".into()
+                            crate::locale::text("Behind a router, set the public address (with its ports forwarded) for players elsewhere.").into()
                         },
                     )
                 } else {
                     (
                         "Over the internet",
                         public.to_string(),
-                        if short { String::new() } else { "Give friends elsewhere this address.".into() },
+                        if short { String::new() } else { crate::locale::text("Give friends elsewhere this address.").into() },
                     )
                 },
             ],
@@ -310,17 +310,17 @@ impl HostPage {
         let label = |name: &str, n: Option<usize>| n.map_or(name.to_string(), |n| format!("{name} · {n}"));
         r.card("");
         if !local {
-            let mut row = vec![super::b("refresh", "Refresh").kind("fix")];
-            row.push(super::b("disconnect", "Disconnect").kind("fix"));
-            r.add(item(managing.clone(), "Managing this server").buttons(row));
+            let mut row = vec![super::b("refresh", crate::locale::text("Refresh")).kind("fix")];
+            row.push(super::b("disconnect", crate::locale::text("Disconnect")).kind("fix"));
+            r.add(item(managing.clone(), crate::locale::text("Managing this server")).buttons(row));
         }
         r.add(segments(
             "tab",
             "",
             &[
-                ("players".into(), label("Players", ok("players"))),
-                ("games".into(), label("Games", ok("games"))),
-                ("logs".into(), "Log".into()),
+                ("players".into(), label(crate::locale::text("Players"), ok("players"))),
+                ("games".into(), label(crate::locale::text("Games"), ok("games"))),
+                ("logs".into(), crate::locale::text("Log").into()),
             ],
             ["players", "games", "logs"][self.tab],
         ));
@@ -330,7 +330,7 @@ impl HostPage {
             } else {
                 format!("End {name}?")
             }));
-            r.add(buttons(vec![super::b("delete", "Yes").kind("danger"), super::b("no", "No")]));
+            r.add(buttons(vec![super::b("delete", crate::locale::text("Yes")).kind("danger"), super::b("no", crate::locale::text("No"))]));
         }
         if self.tab < 2 {
             let key = if self.tab == 0 { "players" } else { "games" };
@@ -343,7 +343,7 @@ impl HostPage {
                 Some(l) => {
                     let items = arr(l, "Ok");
                     if items.is_empty() {
-                        r.add(note(if self.tab == 0 { "No players yet." } else { "No games running." }));
+                        r.add(note(if self.tab == 0 { crate::locale::text("No players yet.") } else { crate::locale::text("No games running.") }));
                     }
                     for x in items {
                         if self.tab == 0 {
@@ -356,21 +356,21 @@ impl HostPage {
                             r.add(
                                 item(name.clone(), st(x, "ips"))
                                     .text(in_game)
-                                    .button(super::b(format!("ask:player:{}:{}", st(x, "id"), name), "Delete…").kind("fix")),
+                                    .button(super::b(format!("ask:player:{}:{}", st(x, "id"), name), crate::locale::text("Delete…")).kind("fix")),
                             );
                         } else {
                             let id = st(x, "id");
-                            r.add(item(format!("#{id} {}", st(x, "kind")), st(x, "who")).button(super::b(format!("ask:game:{id}:game #{id}"), "End…").kind("fix")));
+                            r.add(item(format!("#{id} {}", st(x, "kind")), st(x, "who")).button(super::b(format!("ask:game:{id}:game #{id}"), crate::locale::text("End…")).kind("fix")));
                         }
                     }
                 }
                 None => {
-                    r.add(working("Reading…"));
+                    r.add(working(crate::locale::text("Reading…")));
                 }
             }
             // The latest lines of this PC's log under them.
             if local && !logs.is_empty() {
-                r.add(caps("Latest log lines"));
+                r.add(caps(crate::locale::text("Latest log lines")));
                 for l in &logs[logs.len().saturating_sub(4)..] {
                     r.add(log_line(l));
                 }
@@ -383,7 +383,7 @@ impl HostPage {
                 LEVELS[self.min_level].0,
             ));
             if logs.is_empty() {
-                r.add(note("Nothing logged yet."));
+                r.add(note(crate::locale::text("Nothing logged yet.")));
             }
             for l in &logs[logs.len().saturating_sub(120)..] {
                 r.add(log_line(l));
@@ -398,28 +398,28 @@ impl HostPage {
         }
         if !self.manage_open {
             r.out();
-            r.add(line("Run a server elsewhere? Manage it from here with its address and admin key.").button(super::b("manage", "Manage another server…")));
+            r.add(line(crate::locale::text("Run a server elsewhere? Manage it from here with its address and admin key.")).button(super::b("manage", crate::locale::text("Manage another server…"))));
             return;
         }
-        r.card("Manage another server");
-        r.add(note("Its address and admin key (admin-key.txt next to that server), with its admin API on."));
-        r.add(field("address", "Server address", self.address.clone()));
+        r.card(crate::locale::text("Manage another server"));
+        r.add(note(crate::locale::text("Its address and admin key (admin-key.txt next to that server), with its admin API on.")));
+        r.add(field("address", crate::locale::text("Server address"), self.address.clone()));
         r.add(
-            field("key", "Admin key", self.key.clone())
+            field("key", crate::locale::text("Admin key"), self.key.clone())
                 .secret()
-                .button(super::b("connect", "Connect").enabled(!self.address.trim().is_empty() && !self.key.trim().is_empty())),
+                .button(super::b("connect", crate::locale::text("Connect")).enabled(!self.address.trim().is_empty() && !self.key.trim().is_empty())),
         );
         if self.plain {
             r.add(warn(format!(
                 "{} isn't encrypted: anyone on the way can read the admin key. Use https:// if the server has it.",
                 self.address
             )));
-            r.add(buttons(vec![super::b("connect-plain", "Allow, then Connect")]));
+            r.add(buttons(vec![super::b("connect-plain", crate::locale::text("Allow, then Connect"))]));
         }
         if let Some(e) = &self.connect_error {
             r.add(bad(e.clone()));
         }
-        r.add(buttons(vec![super::b("manage-close", "Cancel").kind("link")]));
+        r.add(buttons(vec![super::b("manage-close", crate::locale::text("Cancel")).kind("link")]));
     }
 }
 
@@ -432,10 +432,10 @@ fn counts(lists: Option<&Value>, logs: &[Value], local: bool, r: &mut Rows) {
             .and_then(Value::as_array)
             .map_or("–".to_string(), |a| a.len().to_string())
     };
-    let mut tiles = vec![("Players", n("players"), "accounts on it".to_string()), ("Games", n("games"), "running".to_string())];
+    let mut tiles = vec![(crate::locale::text("Players"), n("players"), "accounts on it".to_string()), (crate::locale::text("Games"), n("games"), "running".to_string())];
     let warnings = logs.iter().filter(|l| matches!(st(l, "tone").as_str(), "warn" | "error")).count();
     if local {
-        tiles.push(("Log", warnings.to_string(), format!("warning{} in the latest lines", if warnings == 1 { "" } else { "s" })));
+        tiles.push((crate::locale::text("Log"), warnings.to_string(), format!("warning{} in the latest lines", if warnings == 1 { "" } else { "s" })));
     }
     r.out();
     r.add(stats(&tiles, false).tone(if local && warnings > 0 { "warn" } else { "" }));
@@ -443,8 +443,8 @@ fn counts(lists: Option<&Value>, logs: &[Value], local: bool, r: &mut Rows) {
 
 /// The lists' place while nothing's managed.
 fn waiting(r: &mut Rows) {
-    r.card("Players, games and the log");
-    r.add(placeholder("Start the server to see who's on it.", "Its settings can't change while it runs."));
+    r.card(crate::locale::text("Players, games and the log"));
+    r.add(placeholder(crate::locale::text("Start the server to see who's on it."), crate::locale::text("Its settings can't change while it runs.")));
 }
 
 fn log_line(l: &Value) -> R {
