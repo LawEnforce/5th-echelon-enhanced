@@ -17,3 +17,7 @@ Expanded match screen, friends and server pages; translated selected formatted c
 ## Prototype 02E
 
 Translate chat date separators and the exact known chat rules, news navigation captions, setup, account and feedback dialogs and server hosting presentation strings. Keep original map and mission names, match mode names, player names, server names, addresses and technical identifiers. Do not machine-translate incoming news or player messages. Diagnostic build only, restart required; remaining generated errors and uncommon dialogs need audit and visual tests.
+
+## Prototype 03
+
+Language changes are dispatched from Settings to the Slint event-loop thread; the existing Rust page, match and Play models are refreshed without restarting the process. Save the preference using the same separate language file; restore the previous selection if saving fails. Keep page state and existing network/game settings. The game-launcher update guard uses the underlying notice instead of translated button text. Compile and test EN→UK→EN, rapid repeated toggles and restart persistence before promoting. Diagnostic build only.

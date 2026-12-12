@@ -232,10 +232,7 @@ impl Screen for SettingsPage {
             }
             "ui_language" => {
                 if let Some(language) = ["en", "uk"].get(index) {
-                    if let Err(e) = crate::locale::save(language) {
-                        app.state::<Launcher>().lock().notices.error(e);
-                        crate::commands::changed(app);
-                    }
+                    app.window(WindowCall::Language((*language).to_owned()));
                 }
                 None
             }
@@ -952,9 +949,9 @@ impl SettingsPage {
             "ui_language",
             "",
             &[("en".into(), "English".into()), ("uk".into(), "Українська".into())],
-            crate::locale::selected(),
+            crate::locale::active(),
         ));
-        r.add(note(crate::locale::text("Restart the launcher to apply the selected language.")));
+        r.add(note(crate::locale::text("Changes take effect immediately.")));
         r.card(crate::locale::text("Look"));
         r.add(note(
             crate::locale::text("Dark, light, or as your system is; the title bar's button changes it too. The game's overlay follows it."),

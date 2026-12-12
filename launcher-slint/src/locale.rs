@@ -38,6 +38,25 @@ pub fn init() {
     }
 }
 
+/// Apply on the Slint event-loop thread. If saving fails, restore the prior language.
+pub fn apply(language: &str) -> Result<(), String> {
+    if !matches!(language, "en" | "uk") {
+        return Err("Unsupported interface language".into());
+    }
+    let previous = active();
+    slint::select_bundled_translation(language).map_err(|e| format!("Interface translation unavailable: {e:?}"))?;
+    if let Err(e) = save(language) {
+        let _ = slint::select_bundled_translation(previous);
+        return Err(e);
+    }
+    UKRAINIAN.store(language == "uk", Ordering::Relaxed);
+    Ok(())
+}
+
+pub fn active() -> &'static str {
+    if is_uk() { "uk" } else { "en" }
+}
+
 /// Translate only known interface strings, never IDs or user-generated data.
 pub fn is_uk() -> bool {
     UKRAINIAN.load(Ordering::Relaxed)
@@ -597,6 +616,7 @@ pub fn text(source: &str) -> &str {
         "Players, games and the log" => "Гравці, ігри та журнал",
         "Start the server to see who's on it." => "Запустіть сервер, щоб побачити, хто на ньому.",
         "Its settings can't change while it runs." => "Налаштування не можна змінити під час роботи сервера.",
+        "Changes take effect immediately." => "Зміни застосовуються одразу.",
         _ => source,
     }
 }

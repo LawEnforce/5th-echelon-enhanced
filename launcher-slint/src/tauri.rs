@@ -23,6 +23,8 @@ pub enum WindowCall {
     FullScreen,
     /// The look, chosen in Settings › Display.
     Theme(launcher::prefs::Theme),
+    /// Select the bundled UI language on the Slint event-loop thread.
+    Language(String),
     /// Another screen ("play", "settings:network"…).
     Go(String),
     /// The account dialog: a name for a new account on `server`.

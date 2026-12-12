@@ -403,6 +403,7 @@ impl Ui {
         seen.press = press;
         let info = seen.info.clone();
         let busy = seen.checks.as_ref().is_some_and(|c| c.busy);
+        let server_updating = seen.notice.as_ref().is_some_and(|n| n.blocks_play.is_some());
         drop(seen);
         let view = info_view(&info);
         // Why the server can't be changed now, if it can't.
@@ -416,7 +417,7 @@ impl Ui {
             ""
         };
         // Playing anyway, while the button is a fix, stays in the modes menu.
-        let modes_allowed = !info.running && !info.managed && info.game_dir.is_some() && info.server.is_some() && !button.busy && button.label != "Server updating";
+        let modes_allowed = !info.running && !info.managed && info.game_dir.is_some() && info.server.is_some() && !button.busy && !server_updating;
         let matches_ready = info.game_dir.is_some() && info.server.is_some() && !info.running;
         let account = info.account.clone().unwrap_or_default();
         self.show(move |w| {
@@ -702,7 +703,7 @@ impl Ui {
     }
 
     /// The matches as filtered and sorted, and the picked one in full.
-    fn push_lobbies(self: &Arc<Self>) {
+    pub(crate) fn push_lobbies(self: &Arc<Self>) {
         let mut guard = self.seen();
         let seen = &mut *guard;
         let f = &seen.filter;

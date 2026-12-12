@@ -443,6 +443,26 @@ impl Ui {
                 };
                 let _ = self.window().upgrade_in_event_loop(move |w| w.global::<crate::Theme>().set_choice(choice));
             }
+            WindowCall::Language(language) => {
+                let ui = self.clone();
+                let _ = self.window().upgrade_in_event_loop(move |_w| {
+                    let result = crate::locale::apply(&language);
+                    // Rebuild the Rust presentation models on the existing workers.
+                    // Do not change the screen, create a new app, or restart the game.
+                    ui.act(move |ui| {
+                        if let Err(e) = result {
+                            ui.app().state::<crate::commands::Launcher>().lock().notices.error(e);
+                        }
+                        ui.load_page();
+                        ui.reload_play();
+                        ui.push_lobbies();
+                        ui.load_activity();
+                        if lock(&ui.pages.dialog).is_some() {
+                            ui.load_dialog();
+                        }
+                    });
+                });
+            }
             WindowCall::Go(screen) => self.go(&screen),
             WindowCall::Account { server, suggested, taken, own } => {
                 self.open_dialog(Dialog::Account(crate::pages::dialogs::Account::new(server, suggested, taken, own)));
