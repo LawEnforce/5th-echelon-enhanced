@@ -9,3 +9,7 @@ The Actions build is diagnostic only (without an embedded client DLL). No game, 
 ## Prototype 02B
 
 Expanded settings labels and explanatory texts, including Game, Network, Identity, Save, Display, Feedback, Beta and About. Translates explicit presentation strings only; retains option identifiers and user data. Reduced Ukrainian settings heading size to avoid splitting its final letter. Dynamic messages and other screens remain incomplete. Restart still required. Diagnostic build only.
+
+## Prototype 02C
+
+Expanded match screen, friends and server pages; translated selected formatted captions. Game modes, remote names, protocol values and callback identifiers remain unchanged. Some dynamic strings, match details, hosting and account dialogs still need localization and visual testing. Diagnostic build only; restart required.

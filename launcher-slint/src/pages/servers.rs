@@ -35,91 +35,91 @@ impl Screen for ServersPage {
         let core = app.state::<Launcher>().0.clone();
         let info = crate::core::info(&core);
         let mut r = Rows::default();
-        let summary = "The community network is on the Play screen. Here: a server of your own, a LAN party, or another network.";
+        let summary = crate::locale::text("The community network is on the Play screen. Here: a server of your own, a LAN party, or another network.");
         if info.game_dir.is_none() {
-            r.add(note("Find the game first (Play)."));
+            r.add(note(crate::locale::text("Find the game first (Play).")));
         } else if info.managed {
-            r.add(note("Another tool manages this install: change the server there."));
+            r.add(note(crate::locale::text("Another tool manages this install: change the server there.")));
         } else {
             let servers = crate::core::servers(&core, false);
             let community = servers.network.as_deref().is_some_and(launcher::prefs::Prefs::is_community);
-            r.card("Network");
+            r.card(crate::locale::text("Network"));
             match &servers.network {
                 Some(url) => {
                     let n = servers.rows.len();
                     let count = match n {
                         0 => String::new(),
-                        1 => "1 server · ".into(),
-                        n => format!("{n} servers · "),
+                        1 => crate::locale::text("1 server · ").into(),
+                        n => if crate::locale::is_uk() { format!("Серверів: {n} · ") } else { format!("{n} servers · ") },
                     };
-                    let lead = if community { "The 5th Echelon community network · " } else { "" };
+                    let lead = if community { crate::locale::text("The 5th Echelon community network · ") } else { "" };
                     r.add(
                         item(
                             launcher::connect::network_shown(url),
-                            format!("{lead}{count}your friends and identity follow you between its servers"),
+                            if crate::locale::is_uk() { format!("{lead}{count}друзі та ідентифікатор доступні на всіх її серверах") } else { format!("{lead}{count}your friends and identity follow you between its servers") },
                         )
                         .tone("accent")
-                        .text("In use"),
+                        .text(crate::locale::text("In use")),
                     );
                 }
                 None => {
-                    r.add(item("No network", "The server menu on the Play screen is empty until you use one."));
+                    r.add(item(crate::locale::text("No network"), crate::locale::text("The server menu on the Play screen is empty until you use one.")));
                 }
             }
             r.add(rule());
-            r.add(bold("Use another network"));
+            r.add(bold(crate::locale::text("Use another network")));
             r.add(
                 field("network", "", self.typed_network.clone())
-                    .placeholder("its address, e.g. play.mygroup.org")
-                    .button(super::b("look-up", "Look it up").enabled(!self.typed_network.trim().is_empty())),
+                    .placeholder(crate::locale::text("its address, e.g. play.mygroup.org"))
+                    .button(super::b("look-up", crate::locale::text("Look it up")).enabled(!self.typed_network.trim().is_empty())),
             );
             if let Some(e) = &self.network_error {
                 r.add(bad(e.clone()));
             }
-            r.add(note("Another group's network of servers: its servers then fill the server menu on the Play screen."));
-            r.add_if(!community, || buttons(vec![super::b("community", "Back to the community network").kind("link")]));
+            r.add(note(crate::locale::text("Another group's network of servers: its servers then fill the server menu on the Play screen.")));
+            r.add_if(!community, || buttons(vec![super::b("community", crate::locale::text("Back to the community network")).kind("link")]));
 
             let busy = info.connecting || info.running;
-            r.card("A server of your own");
+            r.card(crate::locale::text("A server of your own"));
             r.add(
                 field("address", "", self.address.clone())
-                    .placeholder("play.example.org or 192.168.1.20")
-                    .button(super::b("connect", "Connect").kind("primary").enabled(!self.address.trim().is_empty() && !busy)),
+                    .placeholder(crate::locale::text("play.example.org or 192.168.1.20"))
+                    .button(super::b("connect", crate::locale::text("Connect")).kind("primary").enabled(!self.address.trim().is_empty() && !busy)),
             );
-            r.add(note("A private server for your group, outside the network: the server menu takes you back."));
+            r.add(note(crate::locale::text("A private server for your group, outside the network: the server menu takes you back.")));
             let recent = crate::core::recent_servers(&core);
             if !recent.is_empty() {
-                r.add(note("Recent"));
+                r.add(note(crate::locale::text("Recent")));
                 for (address, label, when, in_use) in recent {
-                    r.add(item(label, when).button(super::b(format!("own:{address}"), "Connect").enabled(!busy && !in_use)));
+                    r.add(item(label, when).button(super::b(format!("own:{address}"), crate::locale::text("Connect")).enabled(!busy && !in_use)));
                 }
             }
-            r.card("On your network");
-            r.add(note("Looks for a server running at a LAN party, on this network."));
-            r.add(buttons(vec![super::b("lan", "Find on my network")]));
+            r.card(crate::locale::text("On your network"));
+            r.add(note(crate::locale::text("Looks for a server running at a LAN party, on this network.")));
+            r.add(buttons(vec![super::b("lan", crate::locale::text("Find on my network"))]));
             match &self.lan {
                 Some(Err(e)) => {
                     r.add(note(e.clone()));
                 }
                 Some(Ok(list)) => {
                     if list.is_empty() {
-                        r.add(note("No server answered on this network."));
+                        r.add(note(crate::locale::text("No server answered on this network.")));
                     }
                     for ip in list {
-                        r.add(item(ip.clone(), "found on your network").button(super::b(format!("own:{ip}"), "Connect").enabled(!busy)));
+                        r.add(item(ip.clone(), crate::locale::text("found on your network")).button(super::b(format!("own:{ip}"), crate::locale::text("Connect")).enabled(!busy)));
                     }
                 }
                 None => {}
             }
         }
-        r.card("Host on this PC");
+        r.card(crate::locale::text("Host on this PC"));
         r.add(note(
-            "Run a server for your group: a LAN party, or friends over the internet. Their launchers find it on your network.",
+            crate::locale::text("Run a server for your group: a LAN party, or friends over the internet. Their launchers find it on your network."),
         ));
-        r.add(buttons(vec![super::b("host", "Host a server")]));
+        r.add(buttons(vec![super::b("host", crate::locale::text("Host a server"))]));
         PageView {
-            kicker: "Network".into(),
-            title: "Servers".into(),
+            kicker: crate::locale::text("Network").into(),
+            title: crate::locale::text("Servers").into(),
             summary: summary.into(),
             rows: r.done(),
             ..Default::default()

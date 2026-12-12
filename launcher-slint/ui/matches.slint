@@ -11,7 +11,7 @@ import { LobbyRow, PersonRow, ModeItem } from "types.slint";
 
 component PingText inherits Text {
     in property <int> ms;
-    text: ms <= 0 ? "–" : ms + " ms";
+    text: ms <= 0 ? "–" : ms + @tr("launcher" => " ms");
     font-family: Type.mono;
     font-size: 14px;
     color: ms <= 0 ? Theme.muted : ms <= 120 ? Theme.accent : Theme.warn;
@@ -25,7 +25,7 @@ component Person inherits Rectangle {
     border-radius: 4px;
     background: p.friend ? Theme.selected : transparent;
     accessible-role: text;
-    accessible-label: p.name + (p.host ? ", host" : "") + (p.me ? ", you" : "") + (p.friend ? ", your friend" : p.party-line != "" ? ", " + p.party-line : "");
+    accessible-label: p.name + (p.host ? @tr("launcher" => ", host") : "") + (p.me ? @tr("launcher" => ", you") : "") + (p.friend ? @tr("launcher" => ", your friend") : p.party-line != "" ? ", " + p.party-line : "");
     if p.party > 0 && !p.friend: Rectangle { x: 2px; width: 2px; background: Theme.control-line; }
     HorizontalLayout {
         padding-left: 8px;
@@ -54,10 +54,10 @@ component Person inherits Rectangle {
             border-radius: 3px;
             border-width: 1px;
             border-color: Theme.accent-soft;
-            Text { text: "HOST"; font-family: Type.mono; font-size: 10px; color: Theme.accent; horizontal-alignment: center; vertical-alignment: center; }
+            Text { text: @tr("launcher" => "HOST"); font-family: Type.mono; font-size: 10px; color: Theme.accent; horizontal-alignment: center; vertical-alignment: center; }
         }
-        if p.me: Text { text: "you"; color: Theme.soft; font-size: 12.5px; vertical-alignment: center; }
-        if p.friend: Text { text: "friend"; color: Theme.accent; font-size: 12.5px; vertical-alignment: center; }
+        if p.me: Text { text: @tr("launcher" => "you"); color: Theme.soft; font-size: 12.5px; vertical-alignment: center; }
+        if p.friend: Text { text: @tr("launcher" => "friend"); color: Theme.accent; font-size: 12.5px; vertical-alignment: center; }
         if !p.friend && p.party-line != "": Text { text: p.party-line; color: Theme.muted; font-size: 12.5px; vertical-alignment: center; overflow: elide; max-width: 140px; }
         // Only a ping that's known (a friend's; never the player's own): a dash said nothing.
         if show-ping && p.ping > 0: PingText { ms: p.ping; font-size: 12.5px; vertical-alignment: center; }
@@ -76,8 +76,8 @@ component ModePick inherits HorizontalLayout {
     Text { text: root.lead; color: Theme.muted; font-size: Type.small; vertical-alignment: center; }
     for m in modes: Btn { text: m.name; kind: "ghost"; small: true; clicked => { root.picked(m); } }
     // Co-op too, so every mode is here (the Co-op filter goes to it at once).
-    Btn { text: "Co-op"; kind: "ghost"; small: true; clicked => { root.picked({ playlist: 0, name: "Co-op", coop: true }); } }
-    Link { text: "Cancel"; y: (parent.height - self.height) / 2; clicked => { root.cancel(); } }
+    Btn { text: @tr("launcher" => "Co-op"); kind: "ghost"; small: true; clicked => { root.picked({ playlist: 0, name: "Co-op", coop: true }); } }
+    Link { text: @tr("launcher" => "Cancel"); y: (parent.height - self.height) / 2; clicked => { root.cancel(); } }
 }
 
 export component MatchesScreen inherits Rectangle {
@@ -151,9 +151,9 @@ export component MatchesScreen inherits Rectangle {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     alignment: end;
-                    Caps { text: root.server != "" ? root.server.to-uppercase() : "NO SERVER YET"; color: Theme.accent; }
+                    Caps { text: root.server != "" ? root.server.to-uppercase() : @tr("launcher" => "NO SERVER YET"); color: Theme.accent; }
                     Text {
-                        text: "MATCHES";
+                        text: @tr("launcher" => "MATCHES");
                         font-family: Type.cond;
                         font-weight: 700;
                         font-size: short ? 30px : 40px;
@@ -161,7 +161,7 @@ export component MatchesScreen inherits Rectangle {
                         accessible-role: text;
                     }
                     Text {
-                        text: root.summary != "" ? root.summary + " · updated live" : root.loaded ? "" : "Reading the open matches…";
+                        text: root.summary != "" ? root.summary + @tr("launcher" => " · updated live") : root.loaded ? "" : @tr("launcher" => "Reading the open matches…");
                         color: Theme.soft;
                         font-size: Type.small;
                         overflow: elide;
@@ -172,19 +172,19 @@ export component MatchesScreen inherits Rectangle {
                     spacing: 10px;
                     VerticalLayout {
                         alignment: end;
-                        Btn { text: "New match"; kind: "ghost"; enabled: root.ready; min-height: short ? 40px : 44px; pressed-look: root.picking == "head"; clicked => { root.new-match("head"); } }
+                        Btn { text: @tr("launcher" => "New match"); kind: "ghost"; enabled: root.ready; min-height: short ? 40px : 44px; pressed-look: root.picking == "head"; clicked => { root.new-match("head"); } }
                     }
                     VerticalLayout {
                         alignment: end;
-                        Btn { text: "Quick match"; kind: "primary"; enabled: root.ready; min-height: short ? 40px : 44px; pressed-look: root.picking == "quick"; clicked => { root.quick-match(); } }
+                        Btn { text: @tr("launcher" => "Quick match"); kind: "primary"; enabled: root.ready; min-height: short ? 40px : 44px; pressed-look: root.picking == "quick"; clicked => { root.quick-match(); } }
                     }
                 }
             }
             if new-match-holds: HorizontalLayout {
                 spacing: 8px;
                 alignment: start;
-                Text { text: "Your new match holds: Quick match hosts instead of joining."; color: Theme.soft; font-size: Type.small; vertical-alignment: center; }
-                Link { text: "Join open matches again"; y: (parent.height - self.height) / 2; clicked => { root.cancel-new-match(); } }
+                Text { text: @tr("launcher" => "Your new match holds: Quick match hosts instead of joining."); color: Theme.soft; font-size: Type.small; vertical-alignment: center; }
+                Link { text: @tr("launcher" => "Join open matches again"); y: (parent.height - self.height) / 2; clicked => { root.cancel-new-match(); } }
             }
             if picking == "head" || picking == "quick": ModePick {
                 lead: picking == "quick" ? "Find a match in" : "Host in";
@@ -199,7 +199,7 @@ export component MatchesScreen inherits Rectangle {
         Rule {}
 
         if setup-missing: Text {
-            text: "Set up the game and a server first (Play).";
+            text: @tr("launcher" => "Set up the game and a server first (Play).");
             color: Theme.muted;
             x: side;
             height: 60px;
@@ -211,8 +211,8 @@ export component MatchesScreen inherits Rectangle {
             spacing: 8px;
             alignment: start;
             height: 60px;
-            Text { text: "Couldn't read the matches: " + root.error; color: Theme.bad; font-size: Type.small; vertical-alignment: center; }
-            Link { text: "Try again"; y: (parent.height - self.height) / 2; clicked => { root.retry(); } }
+            Text { text: @tr("launcher" => "Couldn't read the matches: ") + root.error; color: Theme.bad; font-size: Type.small; vertical-alignment: center; }
+            Link { text: @tr("launcher" => "Try again"); y: (parent.height - self.height) / 2; clicked => { root.retry(); } }
         }
         if !setup-missing && error == "" && !loaded: HorizontalLayout {
             padding-left: side;
@@ -220,7 +220,7 @@ export component MatchesScreen inherits Rectangle {
             alignment: start;
             height: 60px;
             Spinner { y: (parent.height - self.height) / 2; }
-            Text { text: "Reading the open matches…"; color: Theme.muted; vertical-alignment: center; }
+            Text { text: @tr("launcher" => "Reading the open matches…"); color: Theme.muted; vertical-alignment: center; }
         }
 
         // The filters.
@@ -238,19 +238,19 @@ export component MatchesScreen inherits Rectangle {
                     clip: true;
                     width: seg.preferred-width;
                     seg := HorizontalLayout {
-                        Segment { text: "All · " + root.total; on: root.filter-mode == "all"; first: true; clicked => { root.set-filter("all"); } }
-                        Segment { text: "Spies vs Mercs · " + root.count-svm; on: root.filter-mode == "svm"; clicked => { root.set-filter("svm"); } }
-                        Segment { text: "Co-op · " + root.count-coop; on: root.filter-mode == "coop"; clicked => { root.set-filter("coop"); } }
+                        Segment { text: @tr("launcher" => "All · ") + root.total; on: root.filter-mode == "all"; first: true; clicked => { root.set-filter("all"); } }
+                        Segment { text: @tr("launcher" => "Spies vs Mercs · ") + root.count-svm; on: root.filter-mode == "svm"; clicked => { root.set-filter("svm"); } }
+                        Segment { text: @tr("launcher" => "Co-op · ") + root.count-coop; on: root.filter-mode == "coop"; clicked => { root.set-filter("coop"); } }
                     }
                 }
-                CheckBox { text: "Under way"; checked: root.show-under-way; toggled(on) => { root.set-under-way(on); } }
-                CheckBox { text: "Full"; checked: root.show-full; toggled(on) => { root.set-full(on); } }
-                CheckBox { text: "Friends first"; checked: root.friends-first; toggled(on) => { root.set-friends-first(on); } }
+                CheckBox { text: @tr("launcher" => "Under way"); checked: root.show-under-way; toggled(on) => { root.set-under-way(on); } }
+                CheckBox { text: @tr("launcher" => "Full"); checked: root.show-full; toggled(on) => { root.set-full(on); } }
+                CheckBox { text: @tr("launcher" => "Friends first"); checked: root.friends-first; toggled(on) => { root.set-friends-first(on); } }
                 Rectangle { horizontal-stretch: 1; }
-                Text { text: "Sort"; color: Theme.muted; font-size: Type.small; vertical-alignment: center; }
+                Text { text: @tr("launcher" => "Sort"); color: Theme.muted; font-size: Type.small; vertical-alignment: center; }
                 Choice {
-                    label: "Sort the matches";
-                    model: ["Nearest first", "Most players", "Newest"];
+                    label: @tr("launcher" => "Sort the matches");
+                    model: [@tr("launcher" => "Nearest first"), @tr("launcher" => "Most players"), @tr("launcher" => "Newest")];
                     current: root.sort;
                     chosen(i) => { root.set-sort(i); }
                 }
@@ -267,7 +267,7 @@ export component MatchesScreen inherits Rectangle {
                 padding: 24px;
                 HorizontalLayout { alignment: center; EchelonMark { size: 56px; } }
                 Text {
-                    text: root.total > 0 ? "NOTHING MATCHES THE FILTERS" : "NO PUBLIC MATCHES OPEN";
+                    text: root.total > 0 ? @tr("launcher" => "NOTHING MATCHES THE FILTERS") : @tr("launcher" => "NO PUBLIC MATCHES OPEN");
                     horizontal-alignment: center;
                     font-family: Type.cond;
                     font-weight: 700;
@@ -275,7 +275,7 @@ export component MatchesScreen inherits Rectangle {
                     color: Theme.fg;
                 }
                 Text {
-                    text: root.total > 0 ? "Show the ones under way or full, or another mode." : "Host one and it shows here for everyone; quick match finds you one as soon as anyone opens.";
+                    text: root.total > 0 ? @tr("launcher" => "Show the ones under way or full, or another mode.") : "Host one and it shows here for everyone; quick match finds you one as soon as anyone opens.";
                     horizontal-alignment: center;
                     wrap: word-wrap;
                     color: Theme.soft;
@@ -283,8 +283,8 @@ export component MatchesScreen inherits Rectangle {
                 HorizontalLayout {
                     alignment: center;
                     spacing: 10px;
-                    Btn { text: "Host a match"; kind: "primary"; enabled: root.ready; min-height: 44px; clicked => { root.new-match("empty"); } }
-                    Btn { text: "See other servers"; kind: "ghost"; min-height: 44px; clicked => { root.go("servers"); } }
+                    Btn { text: @tr("launcher" => "Host a match"); kind: "primary"; enabled: root.ready; min-height: 44px; clicked => { root.new-match("empty"); } }
+                    Btn { text: @tr("launcher" => "See other servers"); kind: "ghost"; min-height: 44px; clicked => { root.go("servers"); } }
                 }
                 if picking == "empty": ModePick {
                     lead: "Host in";
@@ -318,10 +318,10 @@ export component MatchesScreen inherits Rectangle {
                         padding-top: 8px;
                         padding-bottom: 8px;
                         spacing: 12px;
-                        Caps { text: "MATCH"; horizontal-stretch: 1.6; min-width: 0; preferred-width: 0; font-size: 11px; }
-                        Caps { text: "PLAYERS"; width: narrow ? 76px : 110px; font-size: 11px; }
-                        Caps { text: "STATUS"; horizontal-stretch: narrow ? 1.6 : 1.2; min-width: 0; preferred-width: 0; font-size: 11px; }
-                        Caps { text: "PING"; width: narrow ? 60px : 70px; horizontal-alignment: right; font-size: 11px; }
+                        Caps { text: @tr("launcher" => "MATCH"); horizontal-stretch: 1.6; min-width: 0; preferred-width: 0; font-size: 11px; }
+                        Caps { text: @tr("launcher" => "PLAYERS"); width: narrow ? 76px : 110px; font-size: 11px; }
+                        Caps { text: @tr("launcher" => "STATUS"); horizontal-stretch: narrow ? 1.6 : 1.2; min-width: 0; preferred-width: 0; font-size: 11px; }
+                        Caps { text: @tr("launcher" => "PING"); width: narrow ? 60px : 70px; horizontal-alignment: right; font-size: 11px; }
                     }
                     for l[i] in shown: Rectangle {
                         height: 64px;
@@ -392,7 +392,7 @@ export component MatchesScreen inherits Rectangle {
                         }
                     }
                     if hidden != "": Text {
-                        text: root.hidden + " Private matches aren't listed.";
+                        text: root.hidden + @tr("launcher" => " Private matches aren't listed.");
                         color: Theme.muted;
                         font-size: 12.5px;
                         x: side;
@@ -427,7 +427,7 @@ export component MatchesScreen inherits Rectangle {
                             padding-bottom: short ? 8px : 12px;
                             alignment: end;
                             Caps {
-                                text: (selected.mode + " · public" + (selected.full ? " · full" : "")).to-uppercase();
+                                text: (selected.mode + @tr("launcher" => " · public") + (selected.full ? @tr("launcher" => " · full") : "")).to-uppercase();
                                 color: selected.tone == "warn" ? Theme.warn : Theme.accent;
                             }
                             Text {
@@ -475,7 +475,7 @@ export component MatchesScreen inherits Rectangle {
                                         horizontal-stretch: 1;
                                         Text { text: selected.status; font-weight: 600; font-size: 14px; color: Theme.fg; wrap: word-wrap; }
                                         Text {
-                                            text: (selected.open-for != "" ? "Open " + selected.open-for : "")
+                                            text: (selected.open-for != "" ? @tr("launcher" => "Open ") + selected.open-for : "")
                                                 + (selected.joinable ? (selected.open-for != "" ? " · " : "") + "joinable now" : "")
                                                 + (selected.waiting > 0 ? " · " + selected.waiting + " waiting to join" : "");
                                             font-size: 12.5px;
@@ -489,10 +489,10 @@ export component MatchesScreen inherits Rectangle {
                             // Narrow: the sides one under the other, so the names fit.
                             if selected.teams && narrow: VerticalLayout {
                                 spacing: 2px;
-                                Caps { text: "SPIES · " + selected.spies.length; }
+                                Caps { text: @tr("launcher" => "SPIES · ") + selected.spies.length; }
                                 for p in selected.spies: Person { p: p; show-ping: false; }
                                 Rectangle { height: 8px; }
-                                Caps { text: "MERCS · " + selected.mercs.length; }
+                                Caps { text: @tr("launcher" => "MERCS · ") + selected.mercs.length; }
                                 for p in selected.mercs: Person { p: p; show-ping: false; }
                             }
                             if selected.teams && !narrow: HorizontalLayout {
@@ -500,19 +500,19 @@ export component MatchesScreen inherits Rectangle {
                                 VerticalLayout {
                                     horizontal-stretch: 1;
                                     spacing: 2px;
-                                    Caps { text: "SPIES · " + selected.spies.length; }
+                                    Caps { text: @tr("launcher" => "SPIES · ") + selected.spies.length; }
                                     for p in selected.spies: Person { p: p; show-ping: false; }
                                 }
                                 VerticalLayout {
                                     horizontal-stretch: 1;
                                     spacing: 2px;
-                                    Caps { text: "MERCS · " + selected.mercs.length; }
+                                    Caps { text: @tr("launcher" => "MERCS · ") + selected.mercs.length; }
                                     for p in selected.mercs: Person { p: p; show-ping: false; }
                                 }
                             }
                             if !selected.teams: VerticalLayout {
                                 spacing: 2px;
-                                Caps { text: "IN THIS " + (selected.under-way ? "MATCH" : "LOBBY") + " · " + selected.players + (selected.seats > 0 ? " OF " + selected.seats : ""); }
+                                Caps { text: @tr("launcher" => "IN THIS ") + (selected.under-way ? @tr("launcher" => "MATCH") : @tr("launcher" => "LOBBY")) + " · " + selected.players + (selected.seats > 0 ? @tr("launcher" => " OF ") + selected.seats : ""); }
                                 for p in selected.people: Person { p: p; }
                                 if selected.seats > selected.players: HorizontalLayout {
                                     height: 40px;
@@ -527,7 +527,7 @@ export component MatchesScreen inherits Rectangle {
                                         border-color: Theme.control-line;
                                     }
                                     Text {
-                                        text: (selected.seats - selected.players) + (selected.seats - selected.players == 1 ? " open seat" : " open seats");
+                                        text: (selected.seats - selected.players) + (selected.seats - selected.players == 1 ? @tr("launcher" => " open seat") : @tr("launcher" => " open seats"));
                                         color: Theme.muted;
                                         font-size: 13px;
                                         vertical-alignment: center;
@@ -536,7 +536,7 @@ export component MatchesScreen inherits Rectangle {
                             }
                             if selected.settings.length > 0: VerticalLayout {
                                 spacing: 4px;
-                                Caps { text: "MATCH SETTINGS"; }
+                                Caps { text: @tr("launcher" => "MATCH SETTINGS"); }
                                 for s in selected.settings: HorizontalLayout {
                                     spacing: 8px;
                                     Text { text: s.key; color: Theme.soft; font-size: 13px; horizontal-stretch: 1; overflow: elide; }
@@ -553,7 +553,7 @@ export component MatchesScreen inherits Rectangle {
                         padding-bottom: short ? 12px : 18px;
                         spacing: 8px;
                         if selected.with-me: Text {
-                            text: "You're in this match";
+                            text: @tr("launcher" => "You're in this match");
                             horizontal-alignment: center;
                             font-weight: 600;
                             color: Theme.accent;
@@ -568,7 +568,7 @@ export component MatchesScreen inherits Rectangle {
                             border-color: Theme.control-line;
                             opacity: joining ? 0.7 : 1;
                             accessible-role: button;
-                            accessible-label: selected.joinable ? "Join this match" : selected.under-way ? "Under way" : "Full";
+                            accessible-label: selected.joinable ? @tr("launcher" => "Join this match") : selected.under-way ? @tr("launcher" => "Under way") : @tr("launcher" => "Full");
                             accessible-enabled: selected.joinable && !joining;
                             accessible-action-default => { if selected.joinable && !joining { root.join(selected.room); } }
                             forward-focus: jfs;
@@ -589,7 +589,7 @@ export component MatchesScreen inherits Rectangle {
                                 spacing: 10px;
                                 if joining: Spinner { size: 16px; y: (parent.height - self.height) / 2; }
                                 Text {
-                                    text: selected.joinable ? "JOIN THIS MATCH" : (selected.under-way ? "UNDER WAY" + (selected.full ? " · FULL" : "") : "FULL");
+                                    text: selected.joinable ? @tr("launcher" => "JOIN THIS MATCH") : (selected.under-way ? @tr("launcher" => "UNDER WAY") + (selected.full ? @tr("launcher" => " · FULL") : "") : @tr("launcher" => "FULL"));
                                     font-family: Type.cond;
                                     font-weight: 700;
                                     font-size: 18px;
