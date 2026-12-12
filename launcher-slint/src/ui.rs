@@ -262,8 +262,8 @@ fn mode_label(mode: PlayMode) -> &'static str {
 pub(crate) fn play_button(info: &core::Info, list: Option<&core::Checklist>, notice: Option<&core::NoticeView>) -> (crate::PlayButton, Press) {
     let mode = mode_label(info.play_mode);
     let button = |label: &str, sub: &str, tone: &str, disabled: bool, busy: bool| crate::PlayButton {
-        label: s(label),
-        sub: s(sub),
+        label: s(crate::locale::text(label)),
+        sub: s(crate::locale::text(sub)),
         tone: s(tone),
         disabled,
         busy,
@@ -335,10 +335,10 @@ pub(crate) fn check_row(c: &core::CheckView) -> crate::CheckRow {
     crate::CheckRow {
         id: s(c.id),
         status: s(c.status),
-        title: s(&c.title),
+        title: s(crate::locale::text(&c.title)),
         detail: s(&c.detail),
         fix_id: s(c.fix.map_or("", |f| f.0)),
-        fix_label: s(c.fix.map_or("", |f| f.1)),
+        fix_label: s(crate::locale::text(c.fix.map_or("", |f| f.1))),
     }
 }
 
@@ -361,9 +361,9 @@ pub(crate) fn server_row(r: &launcher::server_menu::Row) -> crate::ServerRow {
 pub(crate) fn server_card(card: Option<core::ServerCard>) -> crate::ServerCard {
     card.map_or_else(crate::ServerCard::default, |c| crate::ServerCard {
         shown: true,
-        caption: s(c.caption),
+        caption: s(crate::locale::text(c.caption.as_ref())),
         caption_why: s(c.caption_why.unwrap_or_default()),
-        place: s(c.place),
+        place: s(crate::locale::text(c.place.as_ref())),
         ping: ms(c.ping),
         listed: c.players.is_some(),
         players: c.players.unwrap_or(0) as i32,
@@ -995,6 +995,7 @@ fn lobby_row(l: &launcher::matches::Lobby) -> crate::LobbyRow {
 /// Builds the window, joins it to the core and runs it until it closes.
 pub fn run() -> Result<(), slint::PlatformError> {
     let window = AppWindow::new()?;
+    crate::locale::init();
     // A lab build says so in its title (lab-keys: it takes throwaway beta keys).
     window.set_release(s(if cfg!(feature = "lab-keys") {
         concat!(env!("FE_RELEASE"), " LAB BUILD")

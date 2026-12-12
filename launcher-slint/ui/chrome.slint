@@ -124,13 +124,13 @@ export component TitleBar inherits Rectangle {
                 color: tta.has-hover ? Theme.fg : Theme.soft;
             }
         }
-        if !full-screen: WindowButton { label: "Minimise"; glyph: "M1 6.5h10"; clicked => { root.minimise(); } }
+        if !full-screen: WindowButton { label: @tr("launcher" => "Minimise"); glyph: "M1 6.5h10"; clicked => { root.minimise(); } }
         if !full-screen: WindowButton {
-            label: maximised ? "Restore" : "Maximise";
+            label: maximised ? @tr("launcher" => "Restore") : @tr("launcher" => "Maximise");
             glyph: maximised ? "M3.5 1.5h7v7 M1.5 3.5h7v7h-7z" : "M1.5 1.5h9v9h-9z";
             clicked => { root.maximise(); }
         }
-        WindowButton { label: "Close"; glyph: "M1.5 1.5l9 9 M10.5 1.5l-9 9"; closer: true; clicked => { root.close(); } }
+        WindowButton { label: @tr("launcher" => "Close"); glyph: "M1.5 1.5l9 9 M10.5 1.5l-9 9"; closer: true; clicked => { root.close(); } }
     }
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
 }
@@ -180,7 +180,8 @@ component MenuItem inherits Rectangle {
         Text {
             text: root.label;
             horizontal-alignment: center;
-            font-size: 10.5px;
+            font-size: 10px;
+            overflow: elide;
             color: on ? Theme.accent : ta.has-hover ? Theme.fg : Theme.muted;
         }
     }
@@ -231,21 +232,21 @@ export component SideMenu inherits Rectangle {
                 width: compact ? 34px : 40px;
                 height: self.width;
                 accessible-role: button;
-                accessible-label: "5th Echelon Enhanced: Play";
+                accessible-label: @tr("launcher" => "5th Echelon Enhanced: Play");
                 accessible-action-default => { root.go("play"); }
                 TouchArea { mouse-cursor: pointer; clicked => { root.go("play"); } }
                 EchelonMark { size: parent.width; }
             }
         }
-        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: "Play"; icon: Icons.play; on: current == "play"; clicked => { root.go("play"); } } }
-        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: "Matches"; icon: Icons.matches; on: current == "matches"; clicked => { root.go("matches"); } } }
-        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: "Friends"; icon: Icons.friends; on: current == "friends"; dot: requests > 0; clicked => { root.go("friends"); } } }
-        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: "Servers"; icon: Icons.servers; on: current == "servers"; clicked => { root.go("servers"); } } }
-        if community: HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: "Chat"; icon: Icons.chat; on: current == "chat"; dot: unread; clicked => { root.go("chat"); } } }
-        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: "Intel"; icon: Icons.intel; on: current == "intel"; clicked => { root.go("intel"); } } }
+        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: @tr("launcher" => "Play"); icon: Icons.play; on: current == "play"; clicked => { root.go("play"); } } }
+        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: @tr("launcher" => "Matches"); icon: Icons.matches; on: current == "matches"; clicked => { root.go("matches"); } } }
+        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: @tr("launcher" => "Friends"); icon: Icons.friends; on: current == "friends"; dot: requests > 0; clicked => { root.go("friends"); } } }
+        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: @tr("launcher" => "Servers"); icon: Icons.servers; on: current == "servers"; clicked => { root.go("servers"); } } }
+        if community: HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: @tr("launcher" => "Chat"); icon: Icons.chat; on: current == "chat"; dot: unread; clicked => { root.go("chat"); } } }
+        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: @tr("launcher" => "Intel"); icon: Icons.intel; on: current == "intel"; clicked => { root.go("intel"); } } }
         Rectangle { vertical-stretch: 1; min-height: 4px; }
-        if community: HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: "Support"; icon: Icons.support; on: current == "support"; dot: support-unread; clicked => { root.go("support"); } } }
-        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: "Settings"; icon: Icons.settings; on: current == "settings"; dot: beta-news; clicked => { root.go("settings"); } } }
+        if community: HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: @tr("launcher" => "Support"); icon: Icons.support; on: current == "support"; dot: support-unread; clicked => { root.go("support"); } } }
+        HorizontalLayout { alignment: center; MenuItem { compact: root.compact; label: @tr("launcher" => "Settings"); icon: Icons.settings; on: current == "settings"; dot: beta-news; clicked => { root.go("settings"); } } }
         Rectangle {
             height: 22px;
             accessible-role: button;
@@ -338,7 +339,7 @@ export component ActivityBar inherits Rectangle {
         if a.state != "working": Rectangle {
             width: 28px;
             accessible-role: button;
-            accessible-label: "Dismiss";
+            accessible-label: @tr("launcher" => "Dismiss");
             accessible-action-default => { root.dismiss(a.id); }
             xta := TouchArea { mouse-cursor: pointer; clicked => { root.dismiss(a.id); } }
             Rectangle {

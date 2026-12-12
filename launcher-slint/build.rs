@@ -20,7 +20,8 @@ fn main() {
     }
     println!("cargo:rustc-env=FE_RELEASE={version}");
     println!("cargo:rerun-if-changed=../release.toml");
-    slint_build::compile_with_config("ui/app.slint", slint_build::CompilerConfiguration::new().with_style("fluent".into())).expect("the launcher's screens (ui/*.slint)");
+    println!("cargo:rerun-if-changed=translations");
+    slint_build::compile_with_config("ui/app.slint", slint_build::CompilerConfiguration::new().with_style("fluent".into()).with_bundled_translations("translations")).expect("the launcher's screens (ui/*.slint)");
 
     // Decided by the target, not the build host, so a cross-build gets them too.
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {

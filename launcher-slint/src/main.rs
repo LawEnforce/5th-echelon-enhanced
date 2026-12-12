@@ -12,6 +12,7 @@ mod docs_shots;
 mod feedback;
 mod host;
 mod intel;
+mod locale;
 mod pages;
 mod settings;
 mod shell;

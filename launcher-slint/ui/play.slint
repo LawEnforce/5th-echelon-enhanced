@@ -14,7 +14,7 @@ import { InfoView, PlayButton, ServerCard, ServerRow, CheckRow, FriendRow, Other
 component Ping inherits Text {
     in property <int> ms;
     in property <bool> on-stage: false;
-    text: ms < 0 ? "no answer" : ms + " ms";
+    text: ms < 0 ? @tr("launcher" => "no answer") : ms + @tr("launcher" => " ms");
     font-family: Type.mono;
     font-size: 13px;
     color: ms < 0 ? (on-stage ? Theme.stage-soft : Theme.muted) : ms <= 90 ? (on-stage ? Theme.stage-accent : Theme.accent) : ms <= 180 ? (on-stage ? Theme.stage-fg : Theme.fg) : Theme.warn;
@@ -227,7 +227,7 @@ export component PlayScreen inherits Rectangle {
                             }
                         }
                         Btn {
-                            text: "Close";
+                            text: @tr("launcher" => "Close");
                             small: true;
                             clicked => { root.close-urgent(n.key); }
                         }
@@ -251,7 +251,7 @@ export component PlayScreen inherits Rectangle {
                             spacing: 2px;
                             HorizontalLayout {
                                 spacing: 8px;
-                                Caps { text: "BETA TESTING"; color: Theme.stage-soft; vertical-alignment: center; }
+                                Caps { text: @tr("launcher" => "BETA TESTING"); color: Theme.stage-soft; vertical-alignment: center; }
                                 Text {
                                     text: root.beta-invite.heading;
                                     font-weight: 700;
@@ -272,14 +272,14 @@ export component PlayScreen inherits Rectangle {
                             // The stage is dark in both looks: a plain button (as Close above) and
                             // a link in the stage's accent.
                             Btn {
-                                text: "Ask to join";
+                                text: @tr("launcher" => "Ask to join");
                                 small: true;
                                 clicked => { root.beta-ask(root.beta-invite.programme); }
                             }
                             HorizontalLayout {
                                 alignment: center;
                                 Link {
-                                    text: "Not now";
+                                    text: @tr("launcher" => "Not now");
                                     tint: Theme.stage-accent;
                                     clicked => { root.beta-not-now(root.beta-invite.programme); }
                                 }
@@ -305,8 +305,8 @@ export component PlayScreen inherits Rectangle {
                             color: Theme.stage-fg;
                             text: "Your name " + info.name-not-allowed + " breaks this network's rules (no slurs or hate). Choose another to play: friends and invites carry on.";
                         }
-                        Btn { text: "Rename…"; small: true; clicked => { root.go("settings"); } }
-                        if info.community: Btn { text: "Ask for a review"; small: true; clicked => { root.ask-review(); } }
+                        Btn { text: @tr("launcher" => "Rename…"); small: true; clicked => { root.go("settings"); } }
+                        if info.community: Btn { text: @tr("launcher" => "Ask for a review"); small: true; clicked => { root.ask-review(); } }
                     }
                 }
                 if info.emulator-notice && !emulator-closed: Rectangle {
@@ -325,7 +325,7 @@ export component PlayScreen inherits Rectangle {
                             text: "This game's Ubisoft Connect DLL has been replaced by an emulator. That's up to you and we don't mind, but it isn't a setup we support: if something doesn't work with it, we may not be able to help.";
                         }
                         Btn {
-                            text: "Dismiss";
+                            text: @tr("launcher" => "Dismiss");
                             small: true;
                             clicked => {
                                 root.emulator-closed = true;
@@ -338,7 +338,7 @@ export component PlayScreen inherits Rectangle {
                 // The HUD: who the player is.
                 HorizontalLayout {
                     min-height: 58px;
-                    Caps { text: "FIELD OPS"; vertical-alignment: center; color: Theme.stage-soft; }
+                    Caps { text: @tr("launcher" => "FIELD OPS"); vertical-alignment: center; color: Theme.stage-soft; }
                     Rectangle { horizontal-stretch: 1; }
                     Rectangle {
                         border-radius: 6px;
@@ -347,7 +347,7 @@ export component PlayScreen inherits Rectangle {
                         border-color: pta.has-hover ? #263434 : #172022;
                         width: pl.preferred-width;
                         accessible-role: AccessibleRole.button;
-                        accessible-label: (info.account != "" ? info.account : "No account yet") + ". Identity and friends";
+                        accessible-label: (info.account != "" ? info.account : @tr("launcher" => "No account yet")) + ". Identity and friends";
                         accessible-action-default => { root.go("settings"); }
                         pta := TouchArea { mouse-cursor: pointer; clicked => { root.go("settings"); } }
                         pl := HorizontalLayout {
@@ -382,8 +382,8 @@ export component PlayScreen inherits Rectangle {
                             }
                             VerticalLayout {
                                 alignment: center;
-                                Text { text: info.account != "" ? info.account : "No account yet"; font-weight: 600; color: Theme.stage-fg; }
-                                Text { text: info.identity != "" ? "ID " + info.identity : "No identity yet"; font-family: Type.mono; font-size: 11px; color: #84968f; }
+                                Text { text: info.account != "" ? info.account : @tr("launcher" => "No account yet"); font-weight: 600; color: Theme.stage-fg; }
+                                Text { text: info.identity != "" ? "ID " + info.identity : @tr("launcher" => "No identity yet"); font-family: Type.mono; font-size: 11px; color: #84968f; }
                             }
                         }
                     }
@@ -415,7 +415,7 @@ export component PlayScreen inherits Rectangle {
                     }
                 }
                 if !root.short: Text {
-                    text: "Co-op and Spies vs Mercs on community servers. No VPN, no port forwarding.";
+                    text: @tr("launcher" => "Co-op and Spies vs Mercs on community servers. No VPN, no port forwarding.");
                     color: Theme.stage-soft;
                     font-size: Layout.wide ? 18px : 16px;
                     wrap: word-wrap;
@@ -451,13 +451,13 @@ export component PlayScreen inherits Rectangle {
                                 horizontal-stretch: 1;
                                 alignment: center;
                                 spacing: 2px;
-                                Caps { text: card.shown ? card.caption.to-uppercase() : "SERVER"; color: #84968f; overflow: elide; }
-                                Text { text: card.shown ? card.place : (info.server != "" ? info.server : "None chosen"); font-weight: 600; color: Theme.stage-fg; overflow: elide; }
+                                Caps { text: card.shown ? card.caption.to-uppercase() : @tr("launcher" => "SERVER"); color: #84968f; overflow: elide; }
+                                Text { text: card.shown ? card.place : (info.server != "" ? info.server : @tr("launcher" => "None chosen")); font-weight: 600; color: Theme.stage-fg; overflow: elide; }
                             }
                             if card.listed: VerticalLayout {
                                 alignment: center;
                                 Ping { ms: card.ping; on-stage: true; horizontal-alignment: right; }
-                                Text { text: card.players + " online"; font-size: 12px; color: #84968f; horizontal-alignment: right; }
+                                Text { text: card.players + @tr("launcher" => " online"); font-size: 12px; color: #84968f; horizontal-alignment: right; }
                             }
                             Icon { size: 16px; y: (parent.height - self.height) / 2; commands: servers-open ? Icons.chevron-up : Icons.chevron-down; color: Theme.stage-soft; }
                         }
@@ -667,7 +667,7 @@ export component PlayScreen inherits Rectangle {
                     width: root.launch-width;
                     spacing: 12px;
                     padding-top: 6px;
-                    Caps { text: "INTEL"; color: Theme.stage-accent; vertical-alignment: center; }
+                    Caps { text: @tr("launcher" => "INTEL"); color: Theme.stage-accent; vertical-alignment: center; }
                     Text {
                         horizontal-stretch: 1;
                         text: root.news[Math.min(root.news-at, root.news.length - 1)];
@@ -675,7 +675,7 @@ export component PlayScreen inherits Rectangle {
                         overflow: elide;
                         vertical-alignment: center;
                     }
-                    Link { text: "All news"; tint: Theme.stage-accent; clicked => { root.go("intel"); } }
+                    Link { text: @tr("launcher" => "All news"); tint: Theme.stage-accent; clicked => { root.go("intel"); } }
                 }
                 }
             }
@@ -691,8 +691,8 @@ export component PlayScreen inherits Rectangle {
                 tabs := HorizontalLayout {
                     height: 52px;
                     for t[i] in [
-                        { id: "status", label: root.trouble ? "STATUS · FIX" : "STATUS" },
-                        { id: "squad", label: root.online.length > 0 ? "SQUAD · " + root.online.length : "SQUAD" },
+                        { id: "status", label: root.trouble ? @tr("launcher" => "STATUS · FIX") : @tr("launcher" => "STATUS") },
+                        { id: "squad", label: root.online.length > 0 ? @tr("launcher" => "SQUAD · ") + root.online.length : @tr("launcher" => "SQUAD") },
                     ]: Rectangle {
                         horizontal-stretch: 1;
                         accessible-role: AccessibleRole.tab;
@@ -737,7 +737,7 @@ export component PlayScreen inherits Rectangle {
                         if !checks-loaded: HorizontalLayout {
                             spacing: 10px;
                             Spinner { y: (parent.height - self.height) / 2; }
-                            Text { text: "Checking…"; color: Theme.muted; }
+                            Text { text: @tr("launcher" => "Checking…"); color: Theme.muted; }
                         }
                         for c in checks: Rectangle {
                             border-radius: 6px;
@@ -777,7 +777,7 @@ export component PlayScreen inherits Rectangle {
                                 Text { text: root.support-why; font-size: 13px; color: Theme.soft; wrap: word-wrap; }
                                 if root.support-status == "fail": HorizontalLayout {
                                     alignment: start;
-                                    Btn { text: "Try to identify"; kind: "fix"; enabled: !root.checks-busy; clicked => { root.identify(); } }
+                                    Btn { text: @tr("launcher" => "Try to identify"); kind: "fix"; enabled: !root.checks-busy; clicked => { root.identify(); } }
                                 }
                             }
                         }
@@ -787,14 +787,14 @@ export component PlayScreen inherits Rectangle {
                             HorizontalLayout {
                                 spacing: 8px;
                                 alignment: start;
-                                Link { text: root.all-checks ? "Show less" : "All checks"; clicked => { root.toggle-all(); } }
+                                Link { text: root.all-checks ? @tr("launcher" => "Show less") : @tr("launcher" => "All checks"); clicked => { root.toggle-all(); } }
                                 Text { text: "·"; color: Theme.muted; }
                                 if root.checks-busy: Spinner { y: (parent.height - self.height) / 2; }
-                                if !root.checks-busy: Link { text: "Check again"; clicked => { root.check-again(); } }
+                                if !root.checks-busy: Link { text: @tr("launcher" => "Check again"); clicked => { root.check-again(); } }
                                 Text { text: "·"; color: Theme.muted; }
-                                Link { text: "Connection test"; clicked => { root.go("settings"); } }
+                                Link { text: @tr("launcher" => "Connection test"); clicked => { root.go("settings"); } }
                             }
-                            if root.fixable: Btn { text: "Fix everything"; kind: "primary"; clicked => { root.fix-everything(); } }
+                            if root.fixable: Btn { text: @tr("launcher" => "Fix everything"); kind: "primary"; clicked => { root.fix-everything(); } }
                         }
                     }
                 }
@@ -810,10 +810,10 @@ export component PlayScreen inherits Rectangle {
                         if !squad-loaded: HorizontalLayout {
                             spacing: 10px;
                             Spinner { y: (parent.height - self.height) / 2; }
-                            Text { text: "Looking for your friends…"; color: Theme.muted; }
+                            Text { text: @tr("launcher" => "Looking for your friends…"); color: Theme.muted; }
                         }
                         if squad-loaded && (squad-managed || (online.length == 0 && elsewhere.length == 0)): Text {
-                            text: offline > 0 ? "None of your friends are online right now." : "No friends yet: Find players in Friends.";
+                            text: offline > 0 ? @tr("launcher" => "None of your friends are online right now.") : @tr("launcher" => "No friends yet: Find players in Friends.");
                             color: Theme.soft;
                             wrap: word-wrap;
                         }
@@ -828,11 +828,11 @@ export component PlayScreen inherits Rectangle {
                                 VerticalLayout {
                                     horizontal-stretch: 1;
                                     Text { text: f.name; font-weight: 600; color: Theme.fg; overflow: elide; }
-                                    Text { text: f.activity != "" ? f.activity : "Online"; font-size: 13px; color: Theme.soft; overflow: elide; }
+                                    Text { text: f.activity != "" ? f.activity : @tr("launcher" => "Online"); font-size: 13px; color: Theme.soft; overflow: elide; }
                                 }
-                                if join-offered && f.with-me: Text { text: "You're in it"; color: Theme.soft; font-size: 12.5px; vertical-alignment: center; }
+                                if join-offered && f.with-me: Text { text: @tr("launcher" => "You're in it"); color: Theme.soft; font-size: 12.5px; vertical-alignment: center; }
                                 if join-offered && !f.with-me: Btn {
-                                    text: "Join";
+                                    text: @tr("launcher" => "Join");
                                     kind: "fix";
                                     enabled: f.joinable && !info.connecting;
                                     description: f.joinable ? "Join this friend's game" : f.activity != "" ? f.name + "'s match can't be joined now: it's a private match (you need an invitation), or its host isn't taking players" : f.name + " isn't in a game right now";
@@ -852,7 +852,7 @@ export component PlayScreen inherits Rectangle {
                                     Text { text: "On " + e.place; font-size: 13px; color: Theme.soft; overflow: elide; }
                                 }
                                 Btn {
-                                    text: "Join";
+                                    text: @tr("launcher" => "Join");
                                     kind: "fix";
                                     enabled: e.public && !info.running && !info.connecting;
                                     description: info.running ? "Quit the game first" : e.host;
@@ -879,11 +879,11 @@ export component PlayScreen inherits Rectangle {
                                 VerticalLayout {
                                     horizontal-stretch: 1;
                                     Text { text: p.name; font-weight: 600; color: Theme.fg; overflow: elide; }
-                                    Text { text: p.activity != "" ? p.activity : "Online"; font-size: 13px; color: Theme.soft; overflow: elide; }
+                                    Text { text: p.activity != "" ? p.activity : @tr("launcher" => "Online"); font-size: 13px; color: Theme.soft; overflow: elide; }
                                 }
-                                if info.running: Btn { text: "Invite"; kind: "fix"; description: "To the game you're in"; clicked => { root.player-action("invite", p.id, p.name); } }
+                                if info.running: Btn { text: @tr("launcher" => "Invite"); kind: "fix"; description: "To the game you're in"; clicked => { root.player-action("invite", p.id, p.name); } }
                                 Btn {
-                                    text: p.asked-us ? "Accept" : p.asked ? "Asked" : "Add friend";
+                                    text: p.asked-us ? @tr("launcher" => "Accept") : p.asked ? @tr("launcher" => "Asked") : @tr("launcher" => "Add friend");
                                     kind: "fix";
                                     enabled: !(p.asked && !p.asked-us);
                                     clicked => { root.player-action(p.asked-us ? "accept" : "request", p.id, p.name); }
@@ -899,8 +899,8 @@ export component PlayScreen inherits Rectangle {
                         if playing-shown: VerticalLayout {
                             padding-top: 14px;
                             spacing: 6px;
-                            Caps { text: "PLAYING NOW"; }
-                            if playing.length == 0 && playing-more == "": Text { text: "Nobody's in a match or a lobby here right now."; color: Theme.muted; font-size: 12.5px; wrap: word-wrap; }
+                            Caps { text: @tr("launcher" => "PLAYING NOW"); }
+                            if playing.length == 0 && playing-more == "": Text { text: @tr("launcher" => "Nobody's in a match or a lobby here right now."); color: Theme.muted; font-size: 12.5px; wrap: word-wrap; }
                             for line in playing: Text { text: line; color: Theme.fg; font-size: 13.5px; wrap: word-wrap; }
                             if playing-more != "": Text { text: root.playing-more; color: Theme.muted; font-size: 12.5px; wrap: word-wrap; }
                         }
@@ -912,10 +912,10 @@ export component PlayScreen inherits Rectangle {
                                 color: Theme.accent;
                                 font-size: 13px;
                             }
-                            if offline > 0: Text { text: offline + " offline"; color: Theme.muted; font-size: 13px; }
+                            if offline > 0: Text { text: offline + @tr("launcher" => " offline"); color: Theme.muted; font-size: 13px; }
                             HorizontalLayout {
                                 alignment: start;
-                                Link { text: "Friends, requests and blocked players ›"; clicked => { root.go("friends"); } }
+                                Link { text: @tr("launcher" => "Friends, requests and blocked players ›"); clicked => { root.go("friends"); } }
                             }
                         }
                     }
@@ -957,10 +957,10 @@ export component PlayScreen inherits Rectangle {
                             spacing: 8px;
                             Caps { text: root.servers-header.to-uppercase(); horizontal-stretch: 1; overflow: elide; vertical-alignment: center; }
                             if root.pinging: Spinner {}
-                            if !root.pinging && root.network: Link { text: "Ping again"; clicked => { root.load-servers(true); } }
+                            if !root.pinging && root.network: Link { text: @tr("launcher" => "Ping again"); clicked => { root.load-servers(true); } }
                         }
                         if servers.length == 0: Text {
-                            text: root.pinging ? "Pinging the servers…" : "This network lists no servers right now.";
+                            text: root.pinging ? @tr("launcher" => "Pinging the servers…") : @tr("launcher" => "This network lists no servers right now.");
                             color: Theme.muted;
                             x: 8px;
                         }
@@ -969,7 +969,7 @@ export component PlayScreen inherits Rectangle {
                             border-radius: 4px;
                             background: rta.has-hover ? Theme.control : r.current ? Theme.selected : transparent;
                             accessible-role: AccessibleRole.button;
-                            accessible-label: r.place + ", " + r.name + (r.ping < 0 ? ", no answer" : ", " + r.ping + " milliseconds") + ", " + r.players + " online" + (r.current ? ", current" : "");
+                            accessible-label: r.place + ", " + r.name + (r.ping < 0 ? ", no answer" : ", " + r.ping + " milliseconds") + ", " + r.players + @tr("launcher" => " online") + (r.current ? ", current" : "");
                             accessible-checked: r.current;
                             accessible-action-default => { if !r.current { root.switch-server(r.host); } root.close-menus(); }
                             rta := TouchArea {
@@ -993,15 +993,15 @@ export component PlayScreen inherits Rectangle {
                                 VerticalLayout {
                                     alignment: center;
                                     spacing: 4px;
-                                    if r.best: Tag { text: "Best for you"; }
-                                    if !r.best && r.current: Tag { text: "Current"; tone: "muted"; }
+                                    if r.best: Tag { text: @tr("launcher" => "Best for you"); }
+                                    if !r.best && r.current: Tag { text: @tr("launcher" => "Current"); tone: "muted"; }
                                     if r.maintenance != "": Tag { text: r.maintenance; tone: "warn"; }
                                 }
                                 VerticalLayout {
                                     min-width: 72px;
                                     alignment: center;
                                     Ping { ms: r.ping; horizontal-alignment: right; }
-                                    Text { text: r.players + " online"; font-size: 12px; color: Theme.muted; horizontal-alignment: right; }
+                                    Text { text: r.players + @tr("launcher" => " online"); font-size: 12px; color: Theme.muted; horizontal-alignment: right; }
                                 }
                             }
                         }
@@ -1025,7 +1025,7 @@ export component PlayScreen inherits Rectangle {
                                 padding-left: 12px;
                                 padding-right: 12px;
                                 Text { text: "A server of your own, a LAN server or another network"; color: Theme.soft; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
-                                Text { text: "Servers ›"; color: Theme.accent; font-weight: 600; vertical-alignment: center; }
+                                Text { text: @tr("launcher" => "Servers ›"); color: Theme.accent; font-weight: 600; vertical-alignment: center; }
                             }
                         }
                     }
@@ -1056,19 +1056,19 @@ export component PlayScreen inherits Rectangle {
                         padding: 6px;
                         spacing: 2px;
                         MenuEntry {
-                            title: "Play";
+                            title: @tr("launcher" => "Play");
                             hint: "The game as it is";
                             on: info.play-mode == "play";
                             clicked => { root.close-menus(); root.choose-mode("play"); }
                         }
                         MenuEntry {
-                            title: "Play SvM";
+                            title: @tr("launcher" => "Play SvM");
                             hint: "Straight into a Spies vs Mercs lobby";
                             on: info.play-mode == "svm";
                             clicked => { root.close-menus(); root.choose-mode("svm"); }
                         }
                         MenuEntry {
-                            title: "Play Co-op";
+                            title: @tr("launcher" => "Play Co-op");
                             hint: "Straight into a co-op lobby";
                             on: info.play-mode == "coop";
                             clicked => { root.close-menus(); root.choose-mode("coop"); }
@@ -1076,7 +1076,7 @@ export component PlayScreen inherits Rectangle {
                         if choose-offered: Rule {}
                         // Quick match and New match by mode are on Matches.
                         if choose-offered: MenuEntry {
-                            title: "Find or host a match…";
+                            title: @tr("launcher" => "Find or host a match…");
                             hint: "Quick match and New match, by mode, on Matches";
                             clicked => { root.close-menus(); root.go("matches"); }
                         }
@@ -1113,7 +1113,7 @@ export component PlayScreen inherits Rectangle {
                 HorizontalLayout {
                     alignment: end;
                     spacing: 10px;
-                    Btn { text: "Cancel"; clicked => { root.confirming = false; } }
+                    Btn { text: @tr("launcher" => "Cancel"); clicked => { root.confirming = false; } }
                     Btn {
                         text: "Switch to " + root.confirm.host;
                         kind: "primary";

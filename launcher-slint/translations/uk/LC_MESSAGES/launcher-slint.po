@@ -1,0 +1,272 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: 5th Echelon Enhanced 0.5.8\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgctxt "launcher"
+msgid " ms"
+msgstr " мс"
+
+msgctxt "launcher"
+msgid " offline"
+msgstr " не в мережі"
+
+msgctxt "launcher"
+msgid " online"
+msgstr " у мережі"
+
+msgctxt "launcher"
+msgid "5th Echelon Enhanced: Play"
+msgstr "5th Echelon Enhanced: Грати"
+
+msgctxt "launcher"
+msgid "Accept"
+msgstr "Прийняти"
+
+msgctxt "launcher"
+msgid "Add friend"
+msgstr "Додати до друзів"
+
+msgctxt "launcher"
+msgid "All checks"
+msgstr "Усі перевірки"
+
+msgctxt "launcher"
+msgid "All news"
+msgstr "Усі новини"
+
+msgctxt "launcher"
+msgid "Ask for a review"
+msgstr "Подати на перегляд"
+
+msgctxt "launcher"
+msgid "Ask to join"
+msgstr "Подати заявку"
+
+msgctxt "launcher"
+msgid "Asked"
+msgstr "Запит надіслано"
+
+msgctxt "launcher"
+msgid "BETA TESTING"
+msgstr "БЕТА-ТЕСТУВАННЯ"
+
+msgctxt "launcher"
+msgid "Best for you"
+msgstr "Найкращий для вас"
+
+msgctxt "launcher"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "launcher"
+msgid "Chat"
+msgstr "Чат"
+
+msgctxt "launcher"
+msgid "Check again"
+msgstr "Перевірити ще раз"
+
+msgctxt "launcher"
+msgid "Checking…"
+msgstr "Перевірка…"
+
+msgctxt "launcher"
+msgid "Close"
+msgstr "Закрити"
+
+msgctxt "launcher"
+msgid "Co-op and Spies vs Mercs on community servers. No VPN, no port forwarding."
+msgstr "Спільна гра та «Шпигуни проти найманців» на серверах спільноти. Без VPN і переадресації портів."
+
+msgctxt "launcher"
+msgid "Connection test"
+msgstr "Перевірка з’єднання"
+
+msgctxt "launcher"
+msgid "Current"
+msgstr "Поточний"
+
+msgctxt "launcher"
+msgid "Dismiss"
+msgstr "Закрити"
+
+msgctxt "launcher"
+msgid "FIELD OPS"
+msgstr "ПОЛЬОВІ ОПЕРАЦІЇ"
+
+msgctxt "launcher"
+msgid "Find or host a match…"
+msgstr "Знайти або створити матч…"
+
+msgctxt "launcher"
+msgid "Fix everything"
+msgstr "Виправити все"
+
+msgctxt "launcher"
+msgid "Friends"
+msgstr "Друзі"
+
+msgctxt "launcher"
+msgid "Friends, requests and blocked players ›"
+msgstr "Друзі, запити та заблоковані гравці ›"
+
+msgctxt "launcher"
+msgid "INTEL"
+msgstr "НОВИНИ"
+
+msgctxt "launcher"
+msgid "Intel"
+msgstr "Новини"
+
+msgctxt "launcher"
+msgid "Invite"
+msgstr "Запросити"
+
+msgctxt "launcher"
+msgid "Join"
+msgstr "Приєднатися"
+
+msgctxt "launcher"
+msgid "Later"
+msgstr "Пізніше"
+
+msgctxt "launcher"
+msgid "Looking for your friends…"
+msgstr "Пошук друзів…"
+
+msgctxt "launcher"
+msgid "Matches"
+msgstr "Матчі"
+
+msgctxt "launcher"
+msgid "Maximise"
+msgstr "Розгорнути"
+
+msgctxt "launcher"
+msgid "Minimise"
+msgstr "Згорнути"
+
+msgctxt "launcher"
+msgid "No account yet"
+msgstr "Облікового запису ще немає"
+
+msgctxt "launcher"
+msgid "No friends yet: Find players in Friends."
+msgstr "Друзів ще немає. Знайдіть гравців у розділі «Друзі»."
+
+msgctxt "launcher"
+msgid "No identity yet"
+msgstr "Ідентифікатора ще немає"
+
+msgctxt "launcher"
+msgid "Nobody's in a match or a lobby here right now."
+msgstr "Наразі тут немає гравців у матчах або лобі."
+
+msgctxt "launcher"
+msgid "None chosen"
+msgstr "Не вибрано"
+
+msgctxt "launcher"
+msgid "None of your friends are online right now."
+msgstr "Наразі ніхто з друзів не в мережі."
+
+msgctxt "launcher"
+msgid "Not now"
+msgstr "Не зараз"
+
+msgctxt "launcher"
+msgid "Online"
+msgstr "У мережі"
+
+msgctxt "launcher"
+msgid "PLAYING NOW"
+msgstr "ЗАРАЗ ГРАЮТЬ"
+
+msgctxt "launcher"
+msgid "Ping again"
+msgstr "Повторити вимірювання"
+
+msgctxt "launcher"
+msgid "Pinging the servers…"
+msgstr "Вимірювання затримки…"
+
+msgctxt "launcher"
+msgid "Play"
+msgstr "Грати"
+
+msgctxt "launcher"
+msgid "Play Co-op"
+msgstr "Спільна гра"
+
+msgctxt "launcher"
+msgid "Play SvM"
+msgstr "Грати у Шпигуни проти найманців"
+
+msgctxt "launcher"
+msgid "Rename…"
+msgstr "Змінити ім’я…"
+
+msgctxt "launcher"
+msgid "Restore"
+msgstr "Відновити"
+
+msgctxt "launcher"
+msgid "SERVER"
+msgstr "СЕРВЕР"
+
+msgctxt "launcher"
+msgid "SQUAD"
+msgstr "ЗАГІН"
+
+msgctxt "launcher"
+msgid "SQUAD · "
+msgstr "ЗАГІН · "
+
+msgctxt "launcher"
+msgid "STATUS"
+msgstr "СТАН"
+
+msgctxt "launcher"
+msgid "STATUS · FIX"
+msgstr "СТАН · ПРОБЛЕМИ"
+
+msgctxt "launcher"
+msgid "Servers"
+msgstr "Сервери"
+
+msgctxt "launcher"
+msgid "Servers ›"
+msgstr "Сервери ›"
+
+msgctxt "launcher"
+msgid "Settings"
+msgstr "Налаштування"
+
+msgctxt "launcher"
+msgid "Show less"
+msgstr "Згорнути"
+
+msgctxt "launcher"
+msgid "Support"
+msgstr "Підтримка"
+
+msgctxt "launcher"
+msgid "This network lists no servers right now."
+msgstr "Наразі в цій мережі немає серверів."
+
+msgctxt "launcher"
+msgid "Try to identify"
+msgstr "Спробувати визначити"
+
+msgctxt "launcher"
+msgid "You're in it"
+msgstr "Ви вже в матчі"
+
+msgctxt "launcher"
+msgid "no answer"
+msgstr "немає відповіді"

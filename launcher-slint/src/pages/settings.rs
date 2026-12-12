@@ -104,7 +104,7 @@ impl Screen for SettingsPage {
 
     fn view(&mut self, app: &AppHandle) -> PageView {
         let v = json(&crate::settings::settings(app.state::<Launcher>()));
-        let sections = pairs(arr(&v, "sections"));
+        let sections = pairs(arr(&v, "sections")).into_iter().map(|(id, label)| (id, crate::locale::text(&label).to_owned())).collect::<Vec<_>>();
         if !sections.iter().any(|(id, _)| *id == self.section) {
             self.section = "game".into();
         }
@@ -134,8 +134,8 @@ impl Screen for SettingsPage {
             _ => {}
         }
         PageView {
-            kicker: "Loadout".into(),
-            title: "Settings".into(),
+            kicker: crate::locale::text("Loadout").into(),
+            title: crate::locale::text("Settings").into(),
             summary: label,
             sections,
             section: self.section.clone(),
@@ -228,6 +228,15 @@ impl Screen for SettingsPage {
             "start_how" => {
                 let how = [launcher::autostart::Start::Minimised, launcher::autostart::Start::Tray][index.min(1)];
                 self.autostart_failed = launcher::autostart::set(true, how).err();
+                None
+            }
+            "ui_language" => {
+                if let Some(language) = ["en", "uk"].get(index) {
+                    if let Err(e) = crate::locale::save(language) {
+                        app.state::<Launcher>().lock().notices.error(e);
+                        crate::commands::changed(app);
+                    }
+                }
                 None
             }
             "theme" => {
@@ -936,9 +945,17 @@ impl SettingsPage {
     }
 
     fn display(&mut self, r: &mut Rows) {
-        r.card("Look");
+        r.card(crate::locale::text("Interface language"));
+        r.add(segments(
+            "ui_language",
+            "",
+            &[("en".into(), "English".into()), ("uk".into(), "Українська".into())],
+            crate::locale::selected(),
+        ));
+        r.add(note(crate::locale::text("Restart the launcher to apply the selected language.")));
+        r.card(crate::locale::text("Look"));
         r.add(note(
-            "Dark, light, or as your system is; the title bar's button changes it too. The game's overlay follows it.",
+            crate::locale::text("Dark, light, or as your system is; the title bar's button changes it too. The game's overlay follows it."),
         ));
         let current = match launcher::prefs::Prefs::theme() {
             launcher::prefs::Theme::Dark => "dark",
@@ -948,10 +965,10 @@ impl SettingsPage {
         r.add(segments(
             "theme",
             "",
-            &[("dark".into(), "Dark".into()), ("light".into(), "Light".into()), ("system".into(), "As the system".into())],
+            &[("dark".into(), crate::locale::text("Dark").into()), ("light".into(), crate::locale::text("Light").into()), ("system".into(), crate::locale::text("As the system").into())],
             current,
         ));
-        r.card("Starting");
+        r.card(crate::locale::text("Starting"));
         // The docs' screenshots show Windows, started in the tray.
         let docs = crate::docs_shots::as_windows();
         let windows = cfg!(target_os = "windows") || docs;

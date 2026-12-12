@@ -271,7 +271,7 @@ export component AppWindow inherits Window {
                 VerticalLayout { alignment: center; EchelonMark { size: 18px; tile: false; } }
                 Text { text: root.banner; color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
                 Btn { text: root.banner-button; kind: "primary"; small: true; clicked => { root.banner-now(); } }
-                Btn { text: "Later"; small: true; clicked => { root.banner-later(); } }
+                Btn { text: @tr("launcher" => "Later"); small: true; clicked => { root.banner-later(); } }
             }
         }
         HorizontalLayout {
@@ -463,8 +463,8 @@ export component AppWindow inherits Window {
                             padding-left: 18px;
                             spacing: 12px;
                             Text { text: "A seat opened in " + root.seat-open + "."; color: Theme.fg; vertical-alignment: center; }
-                            Btn { text: "Join"; kind: "primary"; clicked => { root.join-watched(); } }
-                            Btn { text: "Not now"; clicked => { root.dismiss-seat(); } }
+                            Btn { text: @tr("launcher" => "Join"); kind: "primary"; clicked => { root.join-watched(); } }
+                            Btn { text: @tr("launcher" => "Not now"); clicked => { root.dismiss-seat(); } }
                         }
                     }
                 }

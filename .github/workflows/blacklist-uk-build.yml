@@ -6,6 +6,7 @@ on:
       - localization-uk-v0.5.8
     paths:
       - '.github/workflows/blacklist-uk-build.yml'
+      - 'launcher-slint/**'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          persist-credentials: false
 
       - name: Verify source version
         shell: pwsh
@@ -54,10 +56,16 @@ jobs:
           cargo build --locked --release --manifest-path launcher-slint/Cargo.toml --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Record build checksum
+        shell: pwsh
+        run: |
+          $exe = 'target-uk/x86_64-pc-windows-msvc/release/launcher-slint.exe'
+          Get-FileHash $exe -Algorithm SHA256
+
       - name: Upload launcher
         uses: actions/upload-artifact@v4
         with:
-          name: Blacklist-launcher-baseline-x64
+          name: Blacklist-launcher-uk-prototype-x64
           path: target-uk/x86_64-pc-windows-msvc/release/launcher-slint.exe
           if-no-files-found: error
           retention-days: 7
