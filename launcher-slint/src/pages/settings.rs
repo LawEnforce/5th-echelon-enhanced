@@ -1339,7 +1339,7 @@ impl SettingsPage {
 
 fn notifications(v: &Value, r: &mut Rows) {
     let Some(n) = v.get("notifications").and_then(Value::as_array) else { return };
-    let toasts = pairs(arr(v, "toasts"));
+    let toasts: Vec<(String, String)> = pairs(arr(v, "toasts")).into_iter().map(|(id, label)| (id, crate::locale::text(&label).to_owned())).collect();
     r.card(crate::locale::text("Chat in the game"));
     r.add(note(
         crate::locale::text("When a chat message pops up in the corner of the game. Messages that name you (@name) count as mentions. Invitations and friend requests always pop up."),
@@ -1352,7 +1352,7 @@ fn notifications(v: &Value, r: &mut Rows) {
         r.add(choice(key, label, &toasts, current));
     }
     r.add(note(
-        "\"Outside matches\" keeps Global quiet while you play a match; it still tells you when someone names you.",
+        crate::locale::text("\"Outside matches\" keeps Global quiet while you play a match; it still tells you when someone names you."),
     ));
 }
 
@@ -1366,9 +1366,9 @@ fn advanced(v: &Value, r: &mut Rows) {
     r.add(switch("hooks_all", crate::locale::text("All hooks"), all));
     for h in arr(v, "hooks") {
         if let (Some(id), Some(label), Some(on)) = (h.get(0).and_then(Value::as_str), h.get(1).and_then(Value::as_str), h.get(2).and_then(Value::as_bool)) {
-            r.add(switch(format!("hook:{id}"), label, on).enabled(!all));
+            r.add(switch(format!("hook:{id}"), crate::locale::text(label), on).enabled(!all));
         }
     }
-    r.add(note("For working out why two copies of the game refuse each other (\"a different version of the game\"): the game writes what its data version is made of to bl-dataversion.txt in its folder. Off, the file is deleted."));
+    r.add(note(crate::locale::text("For working out why two copies of the game refuse each other (\"a different version of the game\"): the game writes what its data version is made of to bl-dataversion.txt in its folder. Off, the file is deleted.")));
     r.add(switch("log_data_version", crate::locale::text("Write the game's data version (bl-dataversion.txt)"), bo(v, "log_data_version")));
 }

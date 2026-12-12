@@ -21,3 +21,7 @@ Translate chat date separators and the exact known chat rules, news navigation c
 ## Prototype 03
 
 Language changes are dispatched from Settings to the Slint event-loop thread; the existing Rust page, match and Play models are refreshed without restarting the process. Save the preference using the same separate language file; restore the previous selection if saving fails. Keep page state and existing network/game settings. The game-launcher update guard uses the underlying notice instead of translated button text. Compile and test EN→UK→EN, rapid repeated toggles and restart persistence before promoting. Diagnostic build only.
+
+## Prototype 04A
+
+Targeted localization audit: all 25 Hook::LABELS (including the feature-gated entry) have Ukrainian translations in the launcher presentation dictionary. The shared hook configuration, serialized values and hook behavior are unchanged. Also localize notification choices, beta feature captions, advanced diagnostics explanation, and match capacity/friend captions. Keep original map, mission, and mode names. This is not a complete audit of every error or dialog; diagnostic build only.
