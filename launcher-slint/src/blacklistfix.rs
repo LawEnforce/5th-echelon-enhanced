@@ -232,6 +232,17 @@ mod tests {
     }
 
     #[test]
+    fn diagnostic_titles_preserve_names_and_addresses() {
+        use crate::locale::check_title_dynamic_uk as tr;
+        assert_eq!(tr("connection", "Secure connection to test.example works").as_deref(), Some("Захищене з’єднання з test.example встановлено"));
+        assert_eq!(tr("account", "Signed in as Example").as_deref(), Some("Виконано вхід під іменем Example"));
+        assert_eq!(tr("network", "Playing over \"Test Adapter\"").as_deref(), Some("Використовується мережевий адаптер \"Test Adapter\""));
+        assert_eq!(tr("server", "Server test.example").as_deref(), Some("Сервер test.example"));
+        assert_eq!(tr("server", "Server updating"), None);
+        assert_eq!(tr("other", "Signed in as Example"), None);
+    }
+
+    #[test]
     fn ukrainian_relative_time_is_grammatical() {
         use crate::locale::relative_age_uk;
         for (en, uk) in [

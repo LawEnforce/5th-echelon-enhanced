@@ -69,6 +69,14 @@ impl Screen for SetupPage {
         let info = crate::core::info(&core);
         let step = self.step(&info);
         let mut r = Rows::default();
+        // These controls do not depend on an installed game or a connected server.
+        r.add(segments("setup_language", crate::locale::text("Interface language"),
+            &[("en".into(), "English".into()), ("uk".into(), "Українська".into())],
+            crate::locale::active()));
+        r.add(buttons(vec![
+            super::b("setup-display", crate::locale::text("Settings")),
+            super::b("setup-blacklistfix", "BlacklistFix"),
+        ]));
         const WHAT: &str = "The launcher sets everything up and keeps the game's original files, so you can undo it any time. You need your own copy of the game.";
         // What it is goes under the title, with the mark, in the page's head (the setup's
         // layout: a dialog's width, centred both ways).
@@ -146,10 +154,14 @@ impl Screen for SetupPage {
             2 => {
                 let (server, taken) = self.naming.clone().unwrap_or_default();
                 r.card(crate::locale::text("Pick your name"));
-                r.add(note(format!(
-                    "You don't have an account on {server} yet. Choose the name other players will see; your identity signs you in to it from now on."
-                )));
-                r.add_if(taken, || warn(format!("Someone on {server} already has that name: choose another.")));
+                r.add(note(if crate::locale::is_uk() {
+                    format!("Ви ще не маєте облікового запису на сервері {server}. Виберіть ім’я, яке бачитимуть інші гравці. Надалі вхід здійснюватиметься за вашим ідентифікатором.")
+                } else {
+                    format!("You don't have an account on {server} yet. Choose the name other players will see; your identity signs you in to it from now on.")
+                }));
+                r.add_if(taken, || warn(if crate::locale::is_uk() {
+                    format!("Це ім’я вже використовується на сервері {server}. Виберіть інше.")
+                } else { format!("Someone on {server} already has that name: choose another.") }));
                 r.add(
                     field("nick", crate::locale::text("Your name"), self.nick.clone())
                         .placeholder(crate::locale::text("what other players see"))
@@ -182,16 +194,16 @@ impl Screen for SetupPage {
                 r.card(crate::locale::text("Game options"));
                 r.add(note(crate::locale::text(INTRO_SETUP)));
                 for (i, o) in pending.iter().enumerate() {
-                    let mut row = switch(format!("option:{i}"), o.title, choices[i]).sub(blocked[i].map_or(o.text, |b| b.1));
+                    let mut row = switch(format!("option:{i}"), crate::locale::text(o.title), choices[i]).sub(crate::locale::text(blocked[i].map_or(o.text, |b| b.1)));
                     if let Some((badge, _)) = blocked[i] {
                         row = row.enabled(false);
-                        row.text = badge.to_uppercase();
+                        row.text = crate::locale::text(badge).to_uppercase();
                     } else if o.recommended {
                         row.text = crate::locale::text("RECOMMENDED").into();
                     }
                     r.add(row);
                 }
-                r.add(note(launcher::new_options::LATER));
+                r.add(note(crate::locale::text(launcher::new_options::LATER)));
                 r.add(buttons(vec![super::b("options", crate::locale::text("Continue")).kind("primary")]));
             }
         }
@@ -202,6 +214,14 @@ impl Screen for SetupPage {
             rows: r.done(),
             layout: "setup",
             ..Default::default()
+        }
+    }
+
+    fn chosen(&mut self, app: &AppHandle, id: &str, index: usize) {
+        if id == "setup_language" {
+            if let Some(language) = ["en", "uk"].get(index) {
+                app.window(crate::tauri::WindowCall::Language((*language).to_owned()));
+            }
         }
     }
 
@@ -232,8 +252,10 @@ impl Screen for SetupPage {
     fn pressed(&mut self, app: &AppHandle, id: &str) {
         let core = app.state::<Launcher>().0.clone();
         match id {
+            "setup-display" => { app.window(crate::tauri::WindowCall::Go("settings:display".into())); }
+            "setup-blacklistfix" => { app.window(crate::tauri::WindowCall::Go("settings:blacklistfix".into())); }
             "pick" => {
-                if let Some(dir) = rfd::FileDialog::new().set_title("Choose the folder with Blacklist_game.exe").pick_folder() {
+                if let Some(dir) = rfd::FileDialog::new().set_title(crate::locale::text("Choose the folder with Blacklist_game.exe")).pick_folder() {
                     crate::core::choose_game_dir(&core, &dir.display().to_string());
                 }
             }

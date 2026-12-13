@@ -285,6 +285,7 @@ export component AppWindow inherits Window {
                 community: root.info.community;
                 requests: root.info.requests;
                 release: root.release;
+                release-interactive: root.screen != "setup" && !root.rail-compact;
                 go(s) => { root.go(s); }
                 whats-new => { root.whats-new(); }
             }

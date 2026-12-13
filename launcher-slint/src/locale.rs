@@ -79,7 +79,7 @@ pub fn text(source: &str) -> &str {
         "Server updating" => "Сервер оновлюється",
         "Checking…" => "Перевірка…",
         "Fixing…" => "Виправлення…",
-        "See what to fix" => "Переглянути виявлені проблеми",
+        "See what to fix" => "Виявлені проблеми",
         "A new match" => "Новий матч",
         "Ready to play" => "Готово до гри",
         "Game files incomplete" => "Бракує файлів гри",
@@ -555,8 +555,8 @@ pub fn text(source: &str) -> &str {
         "what other players see" => "ім’я, яке бачать інші гравці",
         "Creating your account…" => "Створення облікового запису…",
         "Continue" => "Продовжити",
-        "Operative setup" => "Налаштування оперативника",
-        "Get online in a minute" => "Підключіться до мережі",
+        "Operative setup" => "Початкове налаштування",
+        "Get online in a minute" => "Підключення до мережевої гри",
         "These change how the game plays. Each is set as we recommend; tick or untick any you like." => "Ці параметри змінюють ігровий процес. Встановлено рекомендовані значення; увімкніть або вимкніть потрібні.",
         "The launcher sets everything up and keeps the game's original files, so you can undo it any time. You need your own copy of the game." => "Лаунчер налаштовує все та зберігає оригінальні файли гри, щоб зміни можна було скасувати. Потрібна власна копія гри.",
         "Servers · host on this PC" => "Сервери · сервер на цьому ПК",
@@ -724,6 +724,11 @@ pub fn text(source: &str) -> &str {
         "Dedicated video memory does not include shared system memory. This list does not identify which adapter the game is using." => "Виділена відеопам’ять не враховує спільну системну пам’ять. Цей перелік не визначає, який адаптер використовує гра.",
         "No hardware graphics adapters detected" => "Апаратних графічних адаптерів не виявлено",
         "Graphics adapter detection unavailable" => "Не вдалося визначити графічні адаптери",
+        "Game found" => "Гру знайдено",
+        "Save game found" => "Збереження гри знайдено",
+        "Find Splinter Cell: Blacklist, or choose its folder." => "Знайдіть Splinter Cell: Blacklist або виберіть папку гри.",
+        "The adapter that reaches the server, chosen each time the game starts." => "Під час кожного запуску гри вибирається мережевий адаптер, через який доступний сервер.",
+        "Pinned in Settings." => "Задано в налаштуваннях.",
         _ => source,
     }
 }
@@ -737,7 +742,26 @@ pub fn check_title(id: &str, title: &str) -> String {
             return format!("Гра через {vpn}");
         }
     }
+    if is_uk() {
+        if let Some(s) = check_title_dynamic_uk(id, title) {
+            return s;
+        }
+    }
     text(title).into()
+}
+
+pub(crate) fn check_title_dynamic_uk(id: &str, title: &str) -> Option<String> {
+    match id {
+        "connection" => title.strip_prefix("Secure connection to ").and_then(|s| s.strip_suffix(" works"))
+            .map(|host| format!("Захищене з’єднання з {host} встановлено")),
+        "account" => title.strip_prefix("Signed in as ")
+            .map(|name| format!("Виконано вхід під іменем {name}")),
+        "network" => title.strip_prefix("Playing over ")
+            .map(|adapter| format!("Використовується мережевий адаптер {adapter}")),
+        "server" => title.strip_prefix("Server ").filter(|s| !s.is_empty() && *s != "updating" && (s.contains('.') || s.contains(':')))
+            .map(|host| format!("Сервер {host}")),
+        _ => None,
+    }
 }
 
 pub fn check_detail(id: &str, title: &str, detail: &str) -> String {

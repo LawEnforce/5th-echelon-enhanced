@@ -159,7 +159,7 @@ component MenuItem inherits Rectangle {
             reject
         }
     }
-    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    ta := TouchArea { x: 0px; y: 0px; width: root.width; height: root.height; mouse-cursor: pointer; clicked => { root.clicked(); } }
     // The current screen: the accent edge.
     Rectangle {
         x: 0;
@@ -213,6 +213,7 @@ export component SideMenu inherits Rectangle {
     // A beta request answered or a place offered (0.5.7).
     in property <bool> beta-news;
     in property <string> release;
+    in property <bool> release-interactive: true;
     callback go(string);
     callback whats-new();
     width: 104px;
@@ -250,9 +251,9 @@ export component SideMenu inherits Rectangle {
         Rectangle {
             height: 22px;
             accessible-role: button;
-            accessible-label: "What's new in " + root.release;
-            accessible-action-default => { root.whats-new(); }
-            vta := TouchArea { mouse-cursor: pointer; clicked => { root.whats-new(); } }
+            accessible-label: root.release;
+            accessible-action-default => { if root.release-interactive { root.whats-new(); } }
+            vta := TouchArea { x: 0px; y: 0px; width: parent.width; height: parent.height; enabled: root.release-interactive; mouse-cursor: pointer; clicked => { root.whats-new(); } }
             Text {
                 text: root.release;
                 horizontal-alignment: center;

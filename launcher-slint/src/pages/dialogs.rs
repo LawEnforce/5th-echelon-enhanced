@@ -361,6 +361,8 @@ pub(crate) fn whats_new(v: &Value) -> DialogView {
             closed: true,
         };
     };
+    // A visible dismiss action before the long scrollable release notes.
+    r.add(buttons(vec![super::b("dismiss-release", crate::locale::text("Got it")).kind("primary")]));
     let skipped = releases.len() > 1;
     let from = st(v, "from");
     // The mark and the name: the launcher's identity, on the page that says what it is now.

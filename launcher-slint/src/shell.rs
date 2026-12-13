@@ -259,7 +259,14 @@ impl Ui {
         {
             let mut up = lock(&self.pages.dialog);
             if up.is_some() {
-                lock(&self.pages.queue).push(dialog);
+                let mut queue = lock(&self.pages.queue);
+                // Repeated clicks must not queue copies of the release-notes dialog.
+                if matches!(&dialog, Dialog::WhatsNew { .. })
+                    && (matches!(up.as_ref(), Some(Dialog::WhatsNew { .. }))
+                        || queue.iter().any(|d| matches!(d, Dialog::WhatsNew { .. }))) {
+                    return;
+                }
+                queue.push(dialog);
                 return;
             }
             *up = Some(dialog);
