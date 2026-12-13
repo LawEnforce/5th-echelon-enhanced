@@ -689,6 +689,12 @@ pub fn text(source: &str) -> &str {
         "Automatic, manual and all-processor affinity modes are available as saved preferences." => "Автоматичний, ручний та режим усіх процесорів доступні як збережені налаштування.",
         "Detected processor" => "Виявлений процесор",
         "Not detected" => "Не визначено",
+        "Graphics adapter" => "Графічний адаптер",
+        "Dedicated video memory" => "Виділена відеопам’ять",
+        "MiB" => "МіБ",
+        "Dedicated video memory does not include shared system memory. This list does not identify which adapter the game is using." => "Виділена відеопам’ять не враховує спільну системну пам’ять. Цей перелік не визначає, який адаптер використовує гра.",
+        "No hardware graphics adapters detected" => "Апаратних графічних адаптерів не виявлено",
+        "Graphics adapter detection unavailable" => "Не вдалося визначити графічні адаптери",
         _ => source,
     }
 }

@@ -1439,6 +1439,23 @@ fn blacklistfix(r: &mut Rows) {
         r.add(warn(crate::locale::text("Available processor count unknown")));
     }
     r.add(note(crate::locale::text("The actual allowed processor mask must be checked by the native helper when the game starts.")));
+    match crate::blacklistfix::graphics_adapters() {
+        Ok(adapters) if !adapters.is_empty() => {
+            for (i, adapter) in adapters.iter().enumerate() {
+                let name = if adapter.name.is_empty() { crate::locale::text("Not detected") } else { &adapter.name };
+                let label = crate::locale::text("Graphics adapter");
+                if adapters.len() == 1 {
+                    r.add(text(format!("{label}: {name}")));
+                } else {
+                    r.add(text(format!("{label} {}: {name}", i + 1)));
+                }
+                r.add(text(format!("{}: {} {}", crate::locale::text("Dedicated video memory"), adapter.dedicated_bytes / (1024 * 1024), crate::locale::text("MiB"))));
+            }
+            r.add(note(crate::locale::text("Dedicated video memory does not include shared system memory. This list does not identify which adapter the game is using.")));
+        }
+        Ok(_) => r.add(note(crate::locale::text("No hardware graphics adapters detected"))),
+        Err(e) => r.add(note(crate::locale::text(e))),
+    }
     r.card(crate::locale::text("Window mode"));
     r.add(switch("blacklistfix:borderless", crate::locale::text("Enable borderless window fix"), prefs.borderless)
         .sub(crate::locale::text("Uses borderless window mode to improve switching between the game and other Windows applications.")));

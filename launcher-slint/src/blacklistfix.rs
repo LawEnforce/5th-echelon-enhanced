@@ -93,6 +93,64 @@ fn read_processor_model() -> Option<String> {
 #[cfg(not(any(target_arch = "x86", target_arch = "x86_64")))]
 fn read_processor_model() -> Option<String> { None }
 
+/// Read-only inventory of DXGI-visible hardware graphics adapters.
+#[derive(Debug)]
+pub struct GraphicsAdapter {
+    pub name: String,
+    pub dedicated_bytes: u64,
+}
+
+pub fn graphics_adapters() -> Result<&'static [GraphicsAdapter], &'static str> {
+    static ADAPTERS: std::sync::OnceLock<Result<Vec<GraphicsAdapter>, &'static str>> = std::sync::OnceLock::new();
+    ADAPTERS.get_or_init(read_graphics_adapters).as_ref().map(Vec::as_slice).map_err(|e| *e)
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn adapter_name(description: &[u16]) -> Option<String> {
+    let end = description.iter().position(|&c| c == 0).unwrap_or(description.len());
+    let name = String::from_utf16_lossy(&description[..end]);
+    let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!name.is_empty()).then_some(name)
+}
+
+#[cfg(target_os = "windows")]
+fn read_graphics_adapters() -> Result<Vec<GraphicsAdapter>, &'static str> {
+    use windows::Win32::Graphics::Dxgi::{
+        CreateDXGIFactory1, IDXGIFactory1, DXGI_ADAPTER_DESC1,
+        DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_ERROR_NOT_FOUND,
+    };
+    // SAFETY: DXGI returns owned COM interfaces and fills a valid local descriptor.
+    // No rendering device is created; enumeration does not change graphics preferences.
+    unsafe {
+        let factory: IDXGIFactory1 = CreateDXGIFactory1().map_err(|_| "Graphics adapter detection unavailable")?;
+        let mut adapters = Vec::new();
+        let mut index = 0u32;
+        loop {
+            let adapter = match factory.EnumAdapters1(index) {
+                Ok(adapter) => adapter,
+                Err(e) if e.code() == DXGI_ERROR_NOT_FOUND => break,
+                Err(_) => return Err("Graphics adapter detection unavailable"),
+            };
+            index = index.checked_add(1).ok_or("Graphics adapter detection unavailable")?;
+            let mut desc = DXGI_ADAPTER_DESC1::default();
+            adapter.GetDesc1(&mut desc).map_err(|_| "Graphics adapter detection unavailable")?;
+            if desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 != 0 {
+                continue;
+            }
+            adapters.push(GraphicsAdapter {
+                name: adapter_name(&desc.Description).unwrap_or_default(),
+                dedicated_bytes: desc.DedicatedVideoMemory as u64,
+            });
+        }
+        Ok(adapters)
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn read_graphics_adapters() -> Result<Vec<GraphicsAdapter>, &'static str> {
+    Err("Graphics adapter detection unavailable")
+}
+
 pub fn minimum_processors(available: usize) -> usize {
     available.min(2)
 }
@@ -163,6 +221,15 @@ fn save(prefs: &Preferences) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn graphics_adapter_name_handles_utf16_and_padding() {
+        let mut name: Vec<u16> = "  Example  GPU  ".encode_utf16().collect();
+        name.extend([0, 65, 66]);
+        assert_eq!(adapter_name(&name).as_deref(), Some("Example GPU"));
+        assert_eq!(adapter_name(&[0, 65]), None);
+        assert_eq!(adapter_name(&[32, 32]), None);
+    }
 
     #[test]
     fn processor_model_is_normalized_or_unknown() {
