@@ -118,7 +118,7 @@ impl Screen for SettingsPage {
         }
         let has_game = v.get("game").is_some_and(|g| !g.is_null());
         if !has_game && !matches!(self.section.as_str(), "game" | "identity" | "display" | "feedback" | "beta" | "about" | "blacklistfix") {
-            r.add(note("Find the game first (Settings › Game)."));
+            r.add(note(crate::locale::text("Find the game first (Settings › Game).")));
         }
         match self.section.as_str() {
             "game" => self.game(app, &v, &mut r),
@@ -795,7 +795,7 @@ impl SettingsPage {
         }
         let locked = !st(v, "managed").is_empty();
         let profiles = arr(v, "profiles");
-        r.card("Servers and accounts");
+        r.card(crate::locale::text("Servers and accounts"));
         if profiles.is_empty() {
             r.add(note(crate::locale::text("None yet. Join one on the Play screen.")));
             return;
@@ -835,7 +835,7 @@ impl SettingsPage {
 
     fn identity(&mut self, app: &AppHandle, v: &Value, r: &mut Rows) {
         let id = json(&crate::settings::identity(app.state::<Launcher>()));
-        r.card("Identity and friends");
+        r.card(crate::locale::text("Identity and friends"));
         r.add(note(
             crate::locale::text("Your identity follows you between servers that share friends: friends you make on one show up on the others. It also signs you in to your accounts on a new PC."),
         ));
@@ -892,7 +892,7 @@ impl SettingsPage {
 
     pub(crate) fn save(&mut self, v: &Value, r: &mut Rows) {
         let Some(s) = v.get("save").filter(|s| !s.is_null()) else { return };
-        r.card("Save game");
+        r.card(crate::locale::text("Save game"));
         let no_folder = st(s, "no_folder");
         if !no_folder.is_empty() {
             r.add(note(no_folder));
@@ -1082,7 +1082,7 @@ impl SettingsPage {
 
     /// Beta testing (0.5.7): the betas, asking to join, and beta mode.
     fn beta(&mut self, app: &AppHandle, r: &mut Rows) {
-        r.card("Beta testing");
+        r.card(crate::locale::text("Beta testing"));
         r.add(note(crate::locale::text("Help test what's coming before it's released. Builds are unfinished and may crash; while beta mode is on the game's logs go to the admins after every game; the beta's files and its test server's address are not to be shared. Leaving is one click, and Back to normal play puts the game's own files back.")));
         // Beta mode, when it's on.
         if let Some(s) = crate::settings::beta_mode(app).filter(|s| s.phase == "on") {

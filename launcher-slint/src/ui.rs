@@ -958,7 +958,7 @@ fn lobby_row(l: &launcher::matches::Lobby) -> crate::LobbyRow {
         [first, rest @ ..] => line.push(if crate::locale::is_uk() { format!("У матчі: {first} та ще {} ваших друзів", rest.len()) } else { format!("{first} and {} more of your friends are in it", rest.len()) }),
     }
     if let Some(made_for) = l.made_for {
-        line.push(if crate::locale::is_uk() { format!("Місць: {} (розраховано на {made_for})", l.seats) } else { format!("{} seats (made for {made_for})", l.seats) });
+        line.push(if crate::locale::is_uk() { format!("Місць: {} (розраховано на {made_for} гравців)", l.seats) } else { format!("{} seats (made for {made_for})", l.seats) });
     }
     let people: Vec<crate::PersonRow> = l.people.iter().map(|p| person(p, l)).collect();
     let side = |team: &str| -> Vec<crate::PersonRow> { l.people.iter().filter(|p| p.team == team).map(|p| person(p, l)).collect() };

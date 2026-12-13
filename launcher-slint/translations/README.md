@@ -37,3 +37,7 @@ Automatic (up to eight), Manual (select a count), All available logical processo
 ## Prototype 04C.1 — inline processor model
 
 Display the processor brand string immediately before the existing available logical processor count, within the existing BlacklistFix preference card. Read CPUID extended brand leaves on x86/x86_64, normalize whitespace, cache the model for the session; use a localized unknown label if unavailable. No new dependencies, WMI, external process, network request or hardcoded hardware model. Existing count calculation and saved preferences are unchanged. Add a focused normalization test to the existing CI test filter. Physical-core topology is not inferred from logical processor count. Diagnostic build only.
+
+## Prototype 04D.1 — Ukrainian editorial review
+
+Use natural, restrained Ukrainian UI prose rather than literal word-for-word translation. Prefer clear technical terms, consistent labels, polite plural imperatives, neutral numeric labels where Ukrainian plural inflection is not implemented, and complete sentences for help text. Preserve English source strings, action IDs, game/map/mode names, player names, network data and technical identifiers. Revise selected existing dictionary entries, fix match seat/queue counts, and connect missed settings headings to the existing dictionary. Do not claim a complete localization audit: rare dialogs, OS notifications, dynamic errors and unreviewed strings remain for follow-up. Diagnostic build only.

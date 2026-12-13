@@ -109,7 +109,7 @@ msgstr "Усі новини"
 
 msgctxt "launcher"
 msgid "Ask for a review"
-msgstr "Подати на перегляд"
+msgstr "Подати запит на перегляд"
 
 msgctxt "launcher"
 msgid "Ask to join"
@@ -181,11 +181,11 @@ msgstr "ЗВ’ЯЗОК"
 
 msgctxt "launcher"
 msgid "Connection test"
-msgstr "Тест з’єднання"
+msgstr "Перевірка з’єднання"
 
 msgctxt "launcher"
 msgid "Couldn't read the matches: "
-msgstr "Не вдалося отримати матчі: "
+msgstr "Не вдалося завантажити список матчів: "
 
 msgctxt "launcher"
 msgid "Current"
@@ -377,7 +377,7 @@ msgstr "Найбільше гравців"
 
 msgctxt "launcher"
 msgid "Nearest first"
-msgstr "Найближчі спочатку"
+msgstr "За близькістю"
 
 msgctxt "launcher"
 msgid "New match"
@@ -437,7 +437,7 @@ msgstr "Не зараз"
 
 msgctxt "launcher"
 msgid "NOTHING MATCHES THE FILTERS"
-msgstr "НЕМАЄ МАТЧІВ ЗА ФІЛЬТРАМИ"
+msgstr "НЕМАЄ МАТЧІВ ЗА ВИБРАНИМИ ФІЛЬТРАМИ"
 
 msgctxt "launcher"
 msgid "Online"
@@ -445,7 +445,7 @@ msgstr "У мережі"
 
 msgctxt "launcher"
 msgid "Open "
-msgstr "Відкритий "
+msgstr "Відкрито: "
 
 msgctxt "launcher"
 msgid "Open a Discord invite?"
@@ -485,7 +485,7 @@ msgstr "Спільна гра"
 
 msgctxt "launcher"
 msgid "Play SvM"
-msgstr "Грати у Шпигуни проти найманців"
+msgstr "Шпигуни проти найманців"
 
 msgctxt "launcher"
 msgid "PLAYERS"
@@ -577,7 +577,7 @@ msgstr "Згорнути"
 
 msgctxt "launcher"
 msgid "Show the ones under way or full, or another mode."
-msgstr "Покажіть поточні чи заповнені матчі або виберіть інший режим."
+msgstr "Увімкніть відображення активних чи заповнених матчів або виберіть інший режим гри."
 
 msgctxt "launcher"
 msgid "Sort"
@@ -605,7 +605,7 @@ msgstr "ЗАГІН · "
 
 msgctxt "launcher"
 msgid "Starts the game if it isn't running, then joins the host's match or lobby."
-msgstr "Запускає гру, якщо її ще не запущено, і приєднується до матчу або лобі ведучого."
+msgstr "Якщо гру ще не запущено, лаунчер запустить її та приєднається до матчу або лобі ведучого."
 
 msgctxt "launcher"
 msgid "STATUS"
@@ -613,7 +613,7 @@ msgstr "СТАН"
 
 msgctxt "launcher"
 msgid "STATUS · FIX"
-msgstr "СТАН · ПРОБЛЕМИ"
+msgstr "СТАН · ДІАГНОСТИКА"
 
 msgctxt "launcher"
 msgid "Support"
@@ -625,7 +625,7 @@ msgstr "ТЕСТУВАЛЬНИК"
 
 msgctxt "launcher"
 msgid "The only links chat lets through. Opens in your browser."
-msgstr "Єдині посилання, дозволені в чаті. Відкриваються у браузері."
+msgstr "У чаті дозволено лише такі посилання. Вони відкриваються в браузері."
 
 msgctxt "launcher"
 msgid "This network lists no servers right now."
@@ -669,4 +669,12 @@ msgstr "Ви вже в цьому матчі"
 
 msgctxt "launcher"
 msgid "Your new match holds: Quick match hosts instead of joining."
-msgstr "Вибрано новий матч: швидкий матч створить гру замість приєднання."
+msgstr "Вибрано створення нового матчу: швидкий пошук створить власний матч замість приєднання до наявного."
+
+msgctxt "launcher"
+msgid "Free seats: "
+msgstr "Вільних місць: "
+
+msgctxt "launcher"
+msgid "Waiting to join: "
+msgstr "Очікують на приєднання: "
