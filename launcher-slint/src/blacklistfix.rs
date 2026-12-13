@@ -1,9 +1,9 @@
-//! BlacklistFix preferences only. No game process or files are modified by this module.
+//! BlacklistFix preferences and external Windows CPU affinity monitor.
 use serde::{Deserialize, Serialize};
 
 pub const VERSION: &str = "0.1.0-dev";
 
-/// Preference only; the native helper must recheck the game's actual allowed affinity.
+/// The monitor checks the system affinity mask of the actual game process.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AffinityMode {
@@ -263,6 +263,174 @@ fn save(prefs: &Preferences) -> Result<(), String> {
     std::fs::write(p, data).map_err(|e| e.to_string())
 }
 
+
+
+// The same external scheduler operation as the tested native BlacklistFix helper.
+// No injection, game-file modification or network changes.
+#[cfg(target_os = "windows")]
+pub fn start_affinity_monitor(game_dir: std::path::PathBuf) {
+    affinity_monitor::start(game_dir);
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn select_affinity_mask(mut available: usize, count: usize) -> usize {
+    let mut selected = 0;
+    for _ in 0..count {
+        if available == 0 { break; }
+        let bit = available & available.wrapping_neg();
+        selected |= bit;
+        available &= !bit;
+    }
+    selected
+}
+
+#[cfg(target_os = "windows")]
+mod affinity_monitor {
+    use super::{load, select_affinity_mask, Preferences};
+    use std::{path::{Path, PathBuf}, sync::atomic::{AtomicBool, Ordering}, time::{Duration, Instant}};
+    use std::os::windows::ffi::OsStrExt;
+
+    type Handle = isize;
+    const INVALID_HANDLE: Handle = -1;
+    const TH32CS_SNAPPROCESS: u32 = 2;
+    const PROCESS_QUERY_INFORMATION: u32 = 0x0400;
+    const PROCESS_SET_INFORMATION: u32 = 0x0200;
+    const SYNCHRONIZE: u32 = 0x0010_0000;
+    const WAIT_TIMEOUT: u32 = 258;
+    const INTERVAL: Duration = Duration::from_millis(500);
+    static RUNNING: AtomicBool = AtomicBool::new(false);
+
+    #[repr(C)]
+    struct ProcessEntry {
+        size: u32, usage: u32, pid: u32, heap: usize,
+        module: u32, threads: u32, parent: u32, priority: i32,
+        flags: u32, exe: [u16; 260],
+    }
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn CreateToolhelp32Snapshot(flags: u32, pid: u32) -> Handle;
+        fn Process32FirstW(snapshot: Handle, entry: *mut ProcessEntry) -> i32;
+        fn Process32NextW(snapshot: Handle, entry: *mut ProcessEntry) -> i32;
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> Handle;
+        fn CloseHandle(handle: Handle) -> i32;
+        fn QueryFullProcessImageNameW(process: Handle, flags: u32, path: *mut u16, size: *mut u32) -> i32;
+        fn GetProcessAffinityMask(process: Handle, current: *mut usize, system: *mut usize) -> i32;
+        fn SetProcessAffinityMask(process: Handle, mask: usize) -> i32;
+        fn GetActiveProcessorGroupCount() -> u16;
+        fn WaitForSingleObject(handle: Handle, millis: u32) -> u32;
+        fn CompareStringOrdinal(a: *const u16, alen: i32, b: *const u16, blen: i32, ignore_case: i32) -> i32;
+    }
+
+    struct Owned(Handle);
+    impl Drop for Owned {
+        fn drop(&mut self) { unsafe { CloseHandle(self.0); } }
+    }
+    struct MonitorGuard;
+    impl Drop for MonitorGuard {
+        fn drop(&mut self) { RUNNING.store(false, Ordering::Release); }
+    }
+
+    fn same_path(a: &Path, b: &Path) -> bool {
+        let a: Vec<u16> = a.as_os_str().encode_wide().collect();
+        let b: Vec<u16> = b.as_os_str().encode_wide().collect();
+        unsafe { CompareStringOrdinal(a.as_ptr(), a.len() as i32, b.as_ptr(), b.len() as i32, 1) == 2 }
+    }
+
+    fn process_path(handle: Handle) -> Option<PathBuf> {
+        use std::os::windows::ffi::OsStringExt;
+        let mut name = vec![0u16; 32768];
+        let mut size = name.len() as u32;
+        if unsafe { QueryFullProcessImageNameW(handle, 0, name.as_mut_ptr(), &mut size) } == 0 {
+            return None;
+        }
+        name.truncate(size as usize);
+        std::fs::canonicalize(PathBuf::from(std::ffi::OsString::from_wide(&name))).ok()
+    }
+
+    fn find_game(paths: &[PathBuf]) -> Option<(u32, Owned)> {
+        let raw = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
+        if raw == INVALID_HANDLE || raw == 0 { return None; }
+        let snapshot = Owned(raw);
+        let mut entry: ProcessEntry = unsafe { std::mem::zeroed() };
+        entry.size = std::mem::size_of::<ProcessEntry>() as u32;
+        let mut present = unsafe { Process32FirstW(snapshot.0, &mut entry) };
+        while present != 0 {
+            let len = entry.exe.iter().position(|c| *c == 0).unwrap_or(entry.exe.len());
+            let exe = String::from_utf16_lossy(&entry.exe[..len]);
+            if exe.eq_ignore_ascii_case("Blacklist_game.exe") || exe.eq_ignore_ascii_case("Blacklist_DX11_game.exe") {
+                let raw = unsafe { OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_SET_INFORMATION | SYNCHRONIZE, 0, entry.pid) };
+                if raw != 0 {
+                    let handle = Owned(raw);
+                    if process_path(handle.0).is_some_and(|p| paths.iter().any(|expected| same_path(&p, expected))) {
+                        return Some((entry.pid, handle));
+                    }
+                }
+            }
+            present = unsafe { Process32NextW(snapshot.0, &mut entry) };
+        }
+        None
+    }
+
+    pub(super) fn start(game_dir: PathBuf) {
+        let prefs = match load() {
+            Ok(p) if p.affinity => p,
+            Ok(_) => return,
+            Err(e) => { tracing::warn!("BlacklistFix preferences: {e}"); return; }
+        };
+        if RUNNING.swap(true, Ordering::AcqRel) { return; }
+        if let Err(e) = std::thread::Builder::new().name("blacklistfix-affinity".into()).spawn(move || {
+            let _guard = MonitorGuard;
+            monitor(game_dir, prefs);
+        }) {
+            RUNNING.store(false, Ordering::Release);
+            tracing::warn!("BlacklistFix monitor could not start: {e}");
+        }
+    }
+
+    fn monitor(game_dir: PathBuf, prefs: Preferences) {
+        // The legacy mask API is unambiguous on a single Windows processor group.
+        if unsafe { GetActiveProcessorGroupCount() } != 1 {
+            tracing::warn!("BlacklistFix: multiple processor groups; affinity left unchanged");
+            return;
+        }
+        let paths: Vec<PathBuf> = setup::game::GameVersion::ALL.iter()
+            .filter_map(|v| std::fs::canonicalize(v.full_path(&game_dir)).ok()).collect();
+        if paths.is_empty() { return; }
+        let deadline = Instant::now() + Duration::from_secs(120);
+        let (pid, handle) = loop {
+            if let Some(game) = find_game(&paths) { break game; }
+            if Instant::now() >= deadline {
+                tracing::warn!("BlacklistFix: selected game process not found or access denied");
+                return;
+            }
+            std::thread::sleep(INTERVAL);
+        };
+        tracing::info!("BlacklistFix: affinity monitor started for pid={pid}");
+        let mut corrections = 0u32;
+        loop {
+            let wait = unsafe { WaitForSingleObject(handle.0, 0) };
+            if wait != WAIT_TIMEOUT { break; }
+            let (mut current, mut system) = (0usize, 0usize);
+            if unsafe { GetProcessAffinityMask(handle.0, &mut current, &mut system) } == 0 || system == 0 {
+                tracing::warn!("BlacklistFix: cannot query affinity: {}", std::io::Error::last_os_error());
+                break;
+            }
+            let target = select_affinity_mask(system, prefs.effective_count(system.count_ones() as usize));
+            if target != 0 && current != target {
+                if unsafe { SetProcessAffinityMask(handle.0, target) } == 0 {
+                    tracing::warn!("BlacklistFix: cannot apply affinity: {}", std::io::Error::last_os_error());
+                    break;
+                }
+                corrections = corrections.saturating_add(1);
+                tracing::info!("BlacklistFix: pid={pid} affinity {current:X} -> {target:X}, correction={corrections}");
+            }
+            std::thread::sleep(INTERVAL);
+        }
+        tracing::info!("BlacklistFix: monitor stopped pid={pid}, corrections={corrections}");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -357,6 +525,15 @@ mod tests {
         p.affinity_mode = AffinityMode::All;
         assert_eq!(p.effective_count(36), 36);
         assert_eq!(p.effective_count(0), 0);
+    }
+
+    #[test]
+    fn affinity_masks_use_available_bits_only() {
+        assert_eq!(select_affinity_mask(0, 8), 0);
+        assert_eq!(select_affinity_mask(0b101101, 2), 0b000101);
+        assert_eq!(select_affinity_mask(0b101101, 8), 0b101101);
+        assert_eq!(select_affinity_mask(0xFFFFFFFFF, 8), 0xFF);
+        assert_eq!(select_affinity_mask(0xFFFFFFFFF, 36), 0xFFFFFFFFF);
     }
 
     #[test]

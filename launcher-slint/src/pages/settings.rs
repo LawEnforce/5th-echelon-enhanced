@@ -1352,11 +1352,11 @@ impl SettingsPage {
         r.add(note(crate::locale::text("English and Ukrainian interface with instant language switching.")));
         r.add(rule());
         r.add(bold(crate::locale::text("CPU affinity correction")));
-        r.add(note(crate::locale::text("Prevents the game from limiting itself to one logical processor. The planned native helper restores the tested affinity mask for DirectX 9 and DirectX 11.")));
+        r.add(note(crate::locale::text("When enabled, the monitor checks and restores the selected CPU affinity every 500 ms after starting DirectX 9 or DirectX 11.")));
         r.add(note(crate::locale::text("Automatic, manual and all-processor affinity modes are available as saved preferences.")));
         r.add(bold(crate::locale::text("Borderless window fix (Alt+Tab)")));
         r.add(note(crate::locale::text("Uses borderless window mode to improve switching between the game and other Windows applications.")));
-        r.add(warn(crate::locale::text("Integration pending: preferences only")));
+        r.add(warn(crate::locale::text("Borderless integration pending")));
         r.add(buttons(vec![
             super::b("blacklistfix:settings", crate::locale::text("Open BlacklistFix settings")),
             super::b("blacklistfix:source", crate::locale::text("Modification source on GitHub")).kind("link"),
@@ -1399,8 +1399,8 @@ fn notifications(v: &Value, r: &mut Rows) {
 
 fn blacklistfix(r: &mut Rows) {
     r.card(crate::locale::text("Windows game compatibility fixes"));
-    r.add(warn(crate::locale::text("Integration pending: preferences only")));
-    r.add(note(crate::locale::text("These choices are saved separately. This diagnostic launcher does not apply either fix yet. The native BlacklistFix module must be integrated and tested first.")));
+    r.add(warn(crate::locale::text("Borderless integration pending")));
+    r.add(note(crate::locale::text("CPU affinity is applied after game launch when enabled. Borderless is still a saved preference only.")));
     let prefs = match crate::blacklistfix::load() {
         Ok(prefs) => prefs,
         Err(e) => {
@@ -1408,9 +1408,9 @@ fn blacklistfix(r: &mut Rows) {
             return;
         }
     };
-    r.card(crate::locale::text("Desired settings for the future native helper"));
+    r.card(crate::locale::text("Game CPU affinity settings"));
     r.add(switch("blacklistfix:affinity", crate::locale::text("Enable CPU affinity correction"), prefs.affinity)
-        .sub(crate::locale::text("Prevents the game from limiting itself to one logical processor. The planned native helper restores the tested affinity mask for DirectX 9 and DirectX 11.")));
+        .sub(crate::locale::text("When enabled, the monitor checks and restores the selected CPU affinity every 500 ms after starting DirectX 9 or DirectX 11.")));
     let available = crate::blacklistfix::available_processors();
     let modes = crate::blacklistfix::AffinityMode::OPTIONS.iter()
         .map(|(_, id, label)| (id.to_string(), crate::locale::text(label).to_owned()))
@@ -1438,7 +1438,7 @@ fn blacklistfix(r: &mut Rows) {
     } else {
         r.add(warn(crate::locale::text("Available processor count unknown")));
     }
-    r.add(note(crate::locale::text("The actual allowed processor mask must be checked by the native helper when the game starts.")));
+    r.add(note(crate::locale::text("The monitor checks the actual system affinity mask when the game starts. Changes take effect on the next launch.")));
     match crate::blacklistfix::graphics_adapters() {
         Ok(adapters) if !adapters.is_empty() => {
             for (i, adapter) in adapters.iter().enumerate() {

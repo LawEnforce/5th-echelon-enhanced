@@ -289,6 +289,10 @@ pub fn play(core: &Core, mode: PlayMode) -> bool {
             false
         }
     };
+    #[cfg(target_os = "windows")]
+    if started && game.managed.is_none() {
+        crate::blacklistfix::start_affinity_monitor(game.dir.clone());
+    }
     drop(inner);
     core.changed(Changed::Activity);
     started
