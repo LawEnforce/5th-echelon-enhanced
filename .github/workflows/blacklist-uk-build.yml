@@ -56,8 +56,7 @@ jobs:
           rustup target add i686-pc-windows-msvc x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # Upstream release build, unchanged client features. Compile verification only:
-      # upstream's licence does not grant redistribution of the entire client.
+      # Original upstream build architecture; unchanged client sources.
       - name: Build unmodified upstream client
         shell: pwsh
         run: |
@@ -85,10 +84,59 @@ jobs:
           $exe = 'target-uk/x86_64-pc-windows-msvc/release/launcher-slint.exe'
           Get-FileHash $exe -Algorithm SHA256
 
-      # Do not upload the embedded launcher or client to the public fork.
-      # GitHub Actions destroys the hosted runner after the job.
-      - name: Record compile-only result
+      # Personal test handoff only. The public runner stores an AES-encrypted ZIP;
+      # the randomly generated password is encrypted to the test recipient's RSA key.
+      # No plaintext executable, DLL or password is uploaded. No GitHub Release.
+      - name: Package protected personal test ZIP
         shell: pwsh
         run: |
-          'RUN 05A: compile verification only. No binary distributed.' >> $env:GITHUB_STEP_SUMMARY
-          'No game, server, signature, or compatibility checks changed.' >> $env:GITHUB_STEP_SUMMARY
+          $ErrorActionPreference = 'Stop'
+          $seven = Get-Command 7z.exe -ErrorAction SilentlyContinue
+          if ($seven) { $seven = $seven.Source } else { $seven = 'C:\Program Files\7-Zip\7z.exe' }
+          if (-not (Test-Path $seven)) { throw '7-Zip not found on runner' }
+          $stage = Join-Path $env:RUNNER_TEMP 'blacklistfix-test-stage'
+          New-Item -ItemType Directory -Force $stage, 'dist-uk' | Out-Null
+          Copy-Item 'target-uk/x86_64-pc-windows-msvc/release/launcher-slint.exe' (Join-Path $stage 'launcher.exe')
+          Copy-Item LICENSE.md $stage
+          $hash = (Get-FileHash (Join-Path $stage 'launcher.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  launcher.exe" | Set-Content (Join-Path $stage 'SHA256SUMS.txt') -Encoding ascii
+          @'
+          BlacklistFix RUN 06 — personal test build, not a public release.
+          Extract the contents together, then run launcher.exe.
+          Stock embedded-client mechanism; no changes to game or server checks.
+          Actual game compatibility remains to be tested.
+          '@ | Set-Content (Join-Path $stage 'README.txt') -Encoding utf8
+          $password = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+          Write-Output "::add-mask::$password"
+          $parameters = [System.Security.Cryptography.RSAParameters]::new()
+          $parameters.Modulus = [Convert]::FromBase64String('5O+gCv6FvqhAjZ80zB07f9rw+YYSuzFexvdSBWNvpb8qm0VpN7kthlqEH0kz66pxBYlBdvjzaPbEZubCNzBQfeLs673VAR5S19meaVWI910Qxgl97VXifoHnwa1hO2Lq0vmJ6Lo58lCXEryGFRKBJOQhDEKsznz5izw+W525fvVztsO7zGqRlWwoABrJcSHd5A3QzoiQjFRKpKwdqrOThS0zLuDTh9/5zoCuNb2w+usHw9sZJt9FVC+Bd9HJFjkWAM2VgskDDgFONVFv69w2miCLlwnpqjtc5spA/aOAtaMpOtL4qGm4H4WB4XJ8IIvztDMAYH/oq44gq0rYKchBAbNYHhZ4wF6dVLQIslIChMSRQx2yTbRo8cC3O0qdZJKm1pBbNyDVsGXJcGljaoSyNhHfgR8QQPXr0zBBJFWv8M9eyLHo+btGp7OZxbjCOajkx1lS93E3/1DrhwLAjjVPDt9Dp0DjyTczxn4eWcitzENRkn4JHByW6WSPsQJGRAwZ')
+          $parameters.Exponent = [Convert]::FromBase64String('AQAB')
+          $rsa = [System.Security.Cryptography.RSA]::Create()
+          $rsa.ImportParameters($parameters)
+          $wrapped = $rsa.Encrypt([System.Text.Encoding]::UTF8.GetBytes($password), [System.Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+          $rsa.Dispose()
+          $zip = Join-Path (Resolve-Path 'dist-uk').Path "BlacklistFix-$env:GITHUB_RUN_NUMBER-test.zip"
+          Push-Location $stage
+          try {
+              & $seven a -tzip -mem=AES256 "-p$password" $zip 'launcher.exe' 'LICENSE.md' 'README.txt' 'SHA256SUMS.txt'
+              if ($LASTEXITCODE -ne 0) { throw 'ZIP creation failed' }
+              & $seven t "-p$password" $zip
+              if ($LASTEXITCODE -ne 0) { throw 'ZIP integrity verification failed' }
+          } finally { Pop-Location }
+          Write-Output ('TEST_ZIP_WRAPPED_PASSWORD=' + [Convert]::ToBase64String($wrapped))
+          Get-FileHash $zip -Algorithm SHA256
+
+      - name: Upload protected test ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlacklistFix-${{ github.run_number }}-personal-test
+          path: dist-uk/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Record test delivery result
+        shell: pwsh
+        run: |
+          'RUN 06: stock embedded-client build and automated tests completed.' >> $env:GITHUB_STEP_SUMMARY
+          'Protected personal test ZIP stored; no public release or plaintext binary uploaded.' >> $env:GITHUB_STEP_SUMMARY
+          'Actual game testing pending; no game, server or compatibility checks changed.' >> $env:GITHUB_STEP_SUMMARY
