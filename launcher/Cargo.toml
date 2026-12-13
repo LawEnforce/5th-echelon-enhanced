@@ -10,6 +10,8 @@ path = "src/lib.rs"
 
 [features]
 embed-dll = ["brotli"]
+# Download the exact official release client on the player's PC, never bundle it.
+external-client = []
 # setup's test-community: a test network as the community network (the gamebox). Never released.
 test-community = ["setup/test-community"]
 # A lab build (0.5.7's beta programme, agreed with 5ee-dedicated): also takes beta and watermark

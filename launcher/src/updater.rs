@@ -183,6 +183,16 @@ pub fn latest() -> anyhow::Result<Latest> {
     release_at(&format!("https://api.github.com/repos/{REPO}/releases/latest"))
 }
 
+/// Fetch the specified official client, retaining all release signature and checksum
+/// validation used by the normal updater. Never follow the latest release here.
+#[cfg(feature = "external-client")]
+pub(crate) fn download_exact_client(version: &str, to: &Path) -> anyhow::Result<()> {
+    anyhow::ensure!(identity::valid_release_version(version), "Invalid client release version");
+    let release = release_at(&format!("https://api.github.com/repos/{REPO}/releases/tags/v{version}"))?;
+    anyhow::ensure!(release.version == version, "Unexpected client release version");
+    download(&release, "uplay_r1_loader.dll", to)
+}
+
 fn release_at(api: &str) -> anyhow::Result<Latest> {
     let body = crate::services::rt().block_on(get(api, Duration::from_secs(15), MAX_SMALL))?;
     let r: GhRelease = serde_json::from_slice(&body)?;
