@@ -232,6 +232,20 @@ mod tests {
     }
 
     #[test]
+    fn ukrainian_relative_time_is_grammatical() {
+        use crate::locale::relative_age_uk;
+        for (en, uk) in [
+            ("just now", "щойно"), ("yesterday", "учора"),
+            ("1 minute ago", "1 хвилину тому"), ("2 minutes ago", "2 хвилини тому"),
+            ("11 minutes ago", "11 хвилин тому"), ("21 minutes ago", "21 хвилину тому"),
+            ("1 hour ago", "1 годину тому"), ("24 hours ago", "24 години тому"),
+            ("2 days ago", "2 дні тому"), ("5 days ago", "5 днів тому"),
+            ("12 days ago", "12 днів тому"), ("21 days ago", "21 день тому"),
+            ("unrecognized", "unrecognized"),
+        ] { assert_eq!(relative_age_uk(en), uk); }
+    }
+
+    #[test]
     fn processor_model_is_normalized_or_unknown() {
         assert_eq!(clean_processor_model(b"  Intel(R)  Xeon(R) CPU  \0\0").as_deref(), Some("Intel(R) Xeon(R) CPU"));
         assert_eq!(clean_processor_model(b"    \0"), None);

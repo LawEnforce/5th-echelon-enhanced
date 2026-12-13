@@ -635,7 +635,7 @@ impl SettingsPage {
         r.add(
             switch("brighten", crate::locale::text("Brighten the picture"), brighten)
                 .enabled(!running && (brighten || missing.is_empty()))
-                .sub(st(g, "brighten_hover")),
+                .sub(crate::locale::text(&st(g, "brighten_hover"))),
         );
         if brighten {
             let range = arr(g, "brightness_range");
@@ -652,7 +652,7 @@ impl SettingsPage {
             r.add(slider("brightness", crate::locale::text("Brightness"), value, min, max, shown).enabled(!running));
         }
         if !missing.is_empty() {
-            r.add(note(missing));
+            r.add(note(crate::locale::text(&missing)));
         } else if bo(g, "brighten_vkbasalt") && brighten {
             r.add(note(crate::locale::text("In the game, Home turns the brightening off and on.")));
         }
@@ -669,7 +669,7 @@ impl SettingsPage {
             .collect();
         r.add(note(crate::locale::text("In-match chat: whose lines the game's text chat shows you in a match. Blocked players are never shown; the overlay's Match tab mutes someone for a match. Takes effect the next time the game starts.")));
         r.add(segments("in_match_chat", "", &chat, &st(g, "in_match_chat")).enabled(!running));
-        let levels: Vec<(String, String)> = arr(g, "log_levels").iter().filter_map(|k| k.as_str()).map(|k| (k.to_string(), k.to_string())).collect();
+        let levels: Vec<(String, String)> = arr(g, "log_levels").iter().filter_map(|k| k.as_str()).map(|k| (k.to_string(), crate::locale::text(k).to_string())).collect();
         r.add(choice("log_level", crate::locale::text("Client log detail"), &levels, &st(g, "log_level")));
         let typed = self.command_line.clone().unwrap_or_else(|| st(g, "command_line"));
         r.add(
@@ -841,9 +841,9 @@ impl SettingsPage {
         ));
         let short = st(&id, "short");
         if !short.is_empty() {
-            r.add(item(format!("Your identity {short}"), "").button(super::b("export-identity", crate::locale::text("Copy to move it to another PC")).kind("fix")));
+            r.add(item(format!("{} {short}", crate::locale::text("Your identity")), "").button(super::b("export-identity", crate::locale::text("Copy to move it to another PC")).kind("fix")));
         } else if !st(&id, "error").is_empty() {
-            r.add(bad(format!("Your identity can't be read: {}", st(&id, "error"))));
+            r.add(bad(format!("{}: {}", crate::locale::text("Your identity can't be read"), st(&id, "error"))));
         } else {
             r.add(note(crate::locale::text("None yet: it's made when you join a server that supports it.")));
         }
@@ -904,7 +904,7 @@ impl SettingsPage {
         if bo(s, "missing") {
             r.add(item(crate::locale::text("No save yet"), crate::locale::text("Play makes a rank 5 one, or bring one in below.")));
         } else {
-            r.add(item(crate::locale::text("Last saved"), st(s, "saved")));
+            r.add(item(crate::locale::text("Last saved"), crate::locale::relative_age(&st(s, "saved"))));
             let progress = st(s, "progress");
             if !progress.is_empty() {
                 r.add(item(crate::locale::text("Progress"), progress));
@@ -914,8 +914,8 @@ impl SettingsPage {
                 crate::locale::text("Backups"),
                 match backups {
                     0 => crate::locale::text("None yet: one's made before anything replaces it").to_string(),
-                    1 => format!("1, made {}", st(s, "last_backup")),
-                    n => format!("{n}, the latest {}", st(s, "last_backup")),
+                    1 => format!("1, {} {}", crate::locale::text("made"), crate::locale::relative_age(&st(s, "last_backup"))),
+                    n => format!("{n}, {} {}", crate::locale::text("the latest"), crate::locale::relative_age(&st(s, "last_backup"))),
                 },
             ));
         }
@@ -946,10 +946,10 @@ impl SettingsPage {
 
     fn client(&mut self, v: &Value, r: &mut Rows) {
         let Some(c) = v.get("client").filter(|c| !c.is_null()) else { return };
-        r.card("5th Echelon client");
-        r.add(note(st(c, "state")));
+        r.card(crate::locale::text("5th Echelon client"));
+        r.add(note(crate::locale::text(&st(c, "state"))));
         if !st(c, "version").is_empty() {
-            r.add(note(format!("Carried by this launcher: {}", st(c, "version"))));
+            r.add(note(format!("{}: {}", crate::locale::text("Carried by this launcher"), st(c, "version"))));
         }
         let mut row = Vec::new();
         if bo(c, "can_install") {
@@ -1063,14 +1063,14 @@ impl SettingsPage {
                 r.add(note(e.clone()));
             }
             Some(Ok(Some(list))) if list.is_empty() => {
-                r.add(note(crate::locale::text("None yet.")));
+                r.add(note(crate::locale::text("No reports yet.")));
             }
             Some(Ok(Some(list))) => {
                 for rep in list {
                     let reply = st(rep, "reply");
                     let mut row = item(st(rep, "line"), st(rep, "said"));
                     if !reply.is_empty() {
-                        row = row.text(format!("Reply: {reply}")).tone("accent");
+                        row = row.text(format!("{}: {reply}", crate::locale::text("Reply"))).tone("accent");
                     }
                     r.add(row);
                 }
@@ -1453,8 +1453,8 @@ fn blacklistfix(r: &mut Rows) {
             }
             r.add(note(crate::locale::text("Dedicated video memory does not include shared system memory. This list does not identify which adapter the game is using.")));
         }
-        Ok(_) => r.add(note(crate::locale::text("No hardware graphics adapters detected"))),
-        Err(e) => r.add(note(crate::locale::text(e))),
+        Ok(_) => { r.add(note(crate::locale::text("No hardware graphics adapters detected"))); }
+        Err(e) => { r.add(note(crate::locale::text(e))); }
     }
     r.card(crate::locale::text("Window mode"));
     r.add(switch("blacklistfix:borderless", crate::locale::text("Enable borderless window fix"), prefs.borderless)

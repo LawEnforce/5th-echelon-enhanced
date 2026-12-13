@@ -729,7 +729,20 @@ pub fn act(app: tauri::AppHandle, action: String, arg: Option<Value>) -> Result<
 pub fn network_known(app: &tauri::AppHandle) -> Option<String> {
     let dir = app.state::<Launcher>().lock().game.as_ref().map(|g| g.dir.clone())?;
     let k = launcher::reach::known_here(&dir)?;
-    Some(launcher::reach::describe(&k, &setup::clock::Clock::local()))
+    let clock = setup::clock::Clock::local();
+    if crate::locale::is_uk() {
+        let when = clock.time(k.at, identity::now());
+        let by = if k.by == "game" { "Виявлено грою" } else { "Час перевірки" };
+        let reason = crate::locale::text(&k.why);
+        let reason = if reason == k.why.as_str() {
+            format!("Причина (діагностичні дані): {reason}")
+        } else { reason.to_owned() };
+        let route = if k.relayed { "через ретранслятор" } else { "безпосередньо" };
+        let extra = if k.relayed { " Під час запуску гра відразу використовує ретранслятор." } else { "" };
+        Some(format!("У поточній мережі інші гравці підключаються до вас {route}. {reason}. {by}: {when}.{extra}"))
+    } else {
+        Some(launcher::reach::describe(&k, &clock))
+    }
 }
 
 /// Checks this network now (J4), on Automatic only: at start when it's new or its result old

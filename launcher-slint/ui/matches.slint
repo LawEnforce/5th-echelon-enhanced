@@ -243,8 +243,8 @@ export component MatchesScreen inherits Rectangle {
                         Segment { text: @tr("launcher" => "Co-op · ") + root.count-coop; on: root.filter-mode == "coop"; clicked => { root.set-filter("coop"); } }
                     }
                 }
-                CheckBox { text: @tr("launcher" => "Under way"); checked: root.show-under-way; toggled(on) => { root.set-under-way(on); } }
-                CheckBox { text: @tr("launcher" => "Full"); checked: root.show-full; toggled(on) => { root.set-full(on); } }
+                CheckBox { text: @tr("match-filter" => "Under way"); checked: root.show-under-way; toggled(on) => { root.set-under-way(on); } }
+                CheckBox { text: @tr("match-filter" => "Full"); checked: root.show-full; toggled(on) => { root.set-full(on); } }
                 CheckBox { text: @tr("launcher" => "Friends first"); checked: root.friends-first; toggled(on) => { root.set-friends-first(on); } }
                 Rectangle { horizontal-stretch: 1; }
                 Text { text: @tr("launcher" => "Sort"); color: Theme.muted; font-size: Type.small; vertical-alignment: center; }
@@ -512,7 +512,7 @@ export component MatchesScreen inherits Rectangle {
                             }
                             if !selected.teams: VerticalLayout {
                                 spacing: 2px;
-                                Caps { text: @tr("launcher" => "IN THIS ") + (selected.under-way ? @tr("launcher" => "MATCH") : @tr("launcher" => "LOBBY")) + " · " + selected.players + (selected.seats > 0 ? @tr("launcher" => " OF ") + selected.seats : ""); }
+                                Caps { text: (selected.under-way ? @tr("launcher" => "IN THIS MATCH") : @tr("launcher" => "IN THIS LOBBY")) + " · " + selected.players + (selected.seats > 0 ? @tr("launcher" => " OF ") + selected.seats : ""); }
                                 for p in selected.people: Person { p: p; }
                                 if selected.seats > selected.players: HorizontalLayout {
                                     height: 40px;

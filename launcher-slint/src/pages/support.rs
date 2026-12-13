@@ -94,7 +94,7 @@ impl Screen for SupportPage {
         r.card(crate::locale::text("Field manual"));
         for m in arr(&v, "manual") {
             if let (Some(name), Some(url)) = (m.get(0).and_then(|x| x.as_str()), m.get(1).and_then(|x| x.as_str())) {
-                r.add(buttons(vec![super::b(format!("link:{url}"), name).kind("link")]));
+                r.add(buttons(vec![super::b(format!("link:{url}"), crate::locale::text(name)).kind("link")]));
             }
         }
         PageView {

@@ -947,9 +947,9 @@ fn lobby_row(l: &launcher::matches::Lobby) -> crate::LobbyRow {
     let mut line = Vec::new();
     if !l.host.is_empty() {
         line.push(if l.friends.contains(&l.host) {
-            if crate::locale::is_uk() { format!("Ведучий: {}, ваш друг", l.host) } else { format!("Hosted by {}, your friend", l.host) }
+            if crate::locale::is_uk() { format!("Організатор: {}, ваш друг", l.host) } else { format!("Hosted by {}, your friend", l.host) }
         } else {
-            if crate::locale::is_uk() { format!("Ведучий: {}", l.host) } else { format!("Hosted by {}", l.host) }
+            if crate::locale::is_uk() { format!("Організатор: {}", l.host) } else { format!("Hosted by {}", l.host) }
         });
     }
     match others.as_slice() {

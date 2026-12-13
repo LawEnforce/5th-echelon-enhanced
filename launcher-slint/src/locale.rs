@@ -79,7 +79,7 @@ pub fn text(source: &str) -> &str {
         "Server updating" => "Сервер оновлюється",
         "Checking…" => "Перевірка…",
         "Fixing…" => "Виправлення…",
-        "See what to fix" => "Переглянути проблеми",
+        "See what to fix" => "Переглянути виявлені проблеми",
         "A new match" => "Новий матч",
         "Ready to play" => "Готово до гри",
         "Game files incomplete" => "Бракує файлів гри",
@@ -240,19 +240,19 @@ pub fn text(source: &str) -> &str {
         "While you play" => "Під час гри",
         "The game sends the server it's signed in to its warnings, errors and network events as they happen, and what it's doing (the game session it's in, its checkpoint saves, which of 5th Echelon's fixes went in and what they did), so the server's admins can see why a join, a connection or a mission failed. If the game crashed or froze, it says where in the game's code (and what it was doing) when it next starts, so crashes can be fixed even when nobody sends a report. Your PC's name, your user folder and your internet address are hidden first." => "Гра надсилає серверу, на якому ви авторизовані, попередження, помилки, мережеві події та відомості про поточні дії (ігровий сеанс, контрольні збереження, застосовані виправлення 5th Echelon та їхню дію). Це допомагає адміністраторам визначити причини невдалого приєднання, з’єднання або місії. Після аварії чи зависання під час наступного запуску надсилаються відомості про місце в коді та дії гри, щоб виправляти помилки навіть без звітів. Ім’я ПК, папка користувача та IP-адреса попередньо приховуються.",
         "Send the game's diagnostics to the server" => "Надсилати діагностичні дані гри на сервер",
-        "With it on, when the server sees a problem in your game (a join that failed, your connection dropping, the game restarting in a match), it can also ask for the 15 minutes of the game's log before it, at most once an hour (never the whole log), private details hidden the same way." => "Якщо параметр увімкнено, сервер у разі проблеми (невдале приєднання, розрив з’єднання, перезапуск гри під час матчу) може запросити журнал за попередні 15 хвилин, не частіше одного разу на годину (ніколи весь журнал). Особисті дані так само приховуються.",
+        "With it on, when the server sees a problem in your game (a join that failed, your connection dropping, the game restarting in a match), it can also ask for the 15 minutes of the game's log before it, at most once an hour (never the whole log), private details hidden the same way." => "Якщо параметр увімкнено, у разі помилки підключення, розриву з’єднання або перезапуску гри під час матчу сервер може запросити фрагмент журналу за 15 хвилин до події. Запит можливий не частіше ніж раз на годину; повний журнал не надсилається. Особисті дані приховуються так само.",
         "After a game" => "Після гри",
-        "When something goes wrong in a game (a join that fails, a crash), and now and then otherwise, the launcher asks how it went once the game closes. Your answer goes to the server's admins, with your logs if you agree: your PC's name, your user folder and your internet address are hidden first." => "Якщо виникає проблема (невдале приєднання, аварія), а іноді й без проблем, після завершення гри лаунчер запитує, як вона минула. Відповідь отримують адміністратори сервера разом із журналами, якщо ви погодитеся. Ім’я ПК, папка користувача та IP-адреса попередньо приховуються.",
-        "Ask me how my games went" => "Запитувати, як минула гра",
+        "When something goes wrong in a game (a join that fails, a crash), and now and then otherwise, the launcher asks how it went once the game closes. Your answer goes to the server's admins, with your logs if you agree: your PC's name, your user folder and your internet address are hidden first." => "Після завершення гри лаунчер може запропонувати залишити відгук, зокрема в разі помилки підключення або аварійного завершення. Відгук надсилається адміністраторам сервера, а за вашою згодою — разом із журналами. Ім’я комп’ютера, папка користувача та IP-адреса попередньо приховуються.",
+        "Ask me how my games went" => "Запитувати відгук після завершення гри",
         "Report a problem" => "Повідомити про проблему",
         "Something wrong now? Tell the admins of the server you play on, with your logs." => "Виникла проблема? Повідомте адміністраторам ігрового сервера та додайте журнали.",
         "Send feedback" => "Надіслати відгук",
-        "Your reports" => "Ваші звіти",
+        "Your reports" => "Ваші звернення",
         "What you sent, and what the admins replied." => "Ваші повідомлення та відповіді адміністраторів.",
         "Connect to a server first: your reports are read with the identity made then." => "Спочатку підключіться до сервера: ваші звіти доступні за створеним тоді ідентифікатором.",
         "None yet." => "Ще немає.",
         "Check again" => "Перевірити ще раз",
-        "Help test what's coming before it's released. Builds are unfinished and may crash; while beta mode is on the game's logs go to the admins after every game; the beta's files and its test server's address are not to be shared. Leaving is one click, and Back to normal play puts the game's own files back." => "Допоможіть протестувати майбутні функції до випуску. Збірки незавершені й можуть аварійно завершуватися. У бета-режимі журнали надсилаються адміністраторам після кожної гри; файли бета-версії та адресу тестового сервера не можна поширювати. Вихід доступний одним натисканням, а повернення до звичайної гри відновлює її файли.",
+        "Help test what's coming before it's released. Builds are unfinished and may crash; while beta mode is on the game's logs go to the admins after every game; the beta's files and its test server's address are not to be shared. Leaving is one click, and Back to normal play puts the game's own files back." => "Долучайтеся до випробувань нових функцій до їх офіційного випуску. Незавершені збірки можуть працювати нестабільно. У бета-режимі журнали гри надсилаються адміністраторам після кожного сеансу. Не поширюйте файли бета-версії та адресу тестового сервера. Вийти з тестування можна одним натисканням; повернення до звичайної гри відновлює оригінальні файли.",
         "Beta mode is on" => "Бета-режим увімкнено",
         "Move the mods aside" => "Тимчасово прибрати модифікації",
         "Back to normal play" => "Повернутися до звичайної гри",
@@ -297,14 +297,14 @@ pub fn text(source: &str) -> &str {
         "Release notes" => "Примітки до випуску",
         "Developed by" => "Розробник",
         "Builds the launcher, the servers and the game client, and runs the community network." => "Розробляє лаунчер, сервери та ігровий клієнт і підтримує мережу спільноти.",
-        "Other game revivals" => "Інші відновлені ігри",
+        "Other game revivals" => "Інші проєкти з відновлення мережевих ігор",
         "Built on the shoulders of" => "На основі розробок",
         "5th Echelon is where this began: unixoide reverse-engineered Blacklist's online services and wrote the original server, launcher and game hook. Everything here, the matchmaking, the relays and the fixes, stands on that work." => "Усе почалося з 5th Echelon: unixoide дослідив мережеві служби Blacklist і написав оригінальний сервер, лаунчер та ігровий модуль. Пошук матчів, ретранслятори й виправлення ґрунтуються на цій роботі.",
         "· creator of 5th Echelon" => "· творець 5th Echelon",
         "Upstream's code keeps its authors' rights (see the licence)" => "Права на вихідний код залишаються за його авторами (див. ліцензію)",
         "Contributors" => "Учасники розробки",
         "Host migration, so a match carries on when its host leaves; in-match chat that reaches every player; quick start straight into Spies vs Mercs or Co-op; a fix for the crash on the way back to the lobby; and much of the Linux and Steam Deck support." => "Передавання ролі ведучого іншому гравцеві для продовження матчу після виходу попереднього ведучого; загальний чат матчу; швидкий запуск режиму «Шпигуни проти найманців» або спільної гри; усунення аварійного завершення гри під час повернення до лобі; значний внесок у підтримку Linux і Steam Deck.",
-        "Active contributor" => "Активний учасник",
+        "Active contributor" => "Активний учасник розробки",
         "And every player who reports a problem, sends a log or tests a release." => "А також кожен гравець, який повідомляє про проблеми, надсилає журнали або тестує випуски.",
         "Support the community servers" => "Підтримати сервери спільноти",
         "5th Echelon Enhanced is free, and always will be. If you'd like to, you can chip in towards hosting the community servers, about US$50 a month. It's entirely optional: there are no perks, and any amount is appreciated." => "5th Echelon Enhanced безкоштовний і завжди таким залишатиметься. За бажанням можна долучитися до фінансування серверів спільноти (близько 50 доларів США на місяць). Це добровільно, без привілеїв; будь-який внесок цінується.",
@@ -392,7 +392,7 @@ pub fn text(source: &str) -> &str {
         "Recent" => "Нещодавні",
         "On your network" => "У вашій мережі",
         "Looks for a server running at a LAN party, on this network." => "Шукає сервер для локальної гри в цій мережі.",
-        "Find on my network" => "Знайти в моїй мережі",
+        "Find on my network" => "Пошук у локальній мережі",
         "No server answered on this network." => "Жоден сервер у цій мережі не відповів.",
         "found on your network" => "знайдено у вашій мережі",
         "Host on this PC" => "Створити сервер на цьому ПК",
@@ -435,7 +435,7 @@ pub fn text(source: &str) -> &str {
         "The launcher's log" => "Журнал лаунчера",
         "Your PC's name, your user folder and your internet address are hidden in them first." => "Ім’я ПК, папка користувача та IP-адреса попередньо приховуються.",
         "Sending…" => "Надсилання…",
-        "Something went wrong?" => "Щось пішло не так?",
+        "Something went wrong?" => "Виникли проблеми з грою?",
         "The report goes to your server's admins, with the game's and the launcher's logs; the checks are the Play screen's Status." => "Звіт отримають адміністратори вашого сервера разом із журналами гри та лаунчера. Перевірки доступні в розділі «Стан» на екрані «Грати».",
         "Send a report with the logs" => "Надіслати звіт із журналами",
         "Run all checks" => "Запустити всі перевірки",
@@ -453,8 +453,8 @@ pub fn text(source: &str) -> &str {
         "Read only" => "Лише читання",
         "Connected" => "Підключено",
         "The network can't be reached right now: you can read, not send." => "Мережа наразі недоступна: можна читати, але не надсилати.",
-        "TX // GLOBAL" => "ПЕРЕДАЧА // ЗАГАЛЬНИЙ",
-        "TX // LOBBY" => "ПЕРЕДАЧА // ЛОБІ",
+        "TX // GLOBAL" => "ЗАГАЛЬНИЙ ЧАТ",
+        "TX // LOBBY" => "ЧАТ ЛОБІ",
         "Can't send until the network is back" => "Надсилання недоступне до відновлення мережі",
         "Join a lobby or a match first" => "Спочатку приєднайтеся до лобі або матчу",
         "You can read Global; posting opens soon" => "Загальний чат доступний для читання; надсилання скоро відкриється",
@@ -625,14 +625,14 @@ pub fn text(source: &str) -> &str {
         "Log next step" => "Записувати до журналу наступний крок",
         "Log new threads" => "Записувати до журналу нові потоки",
         "Log state changes" => "Записувати до журналу зміни стану",
-        "Enforce LAN mode?" => "Примусово використовувати режим LAN?",
+        "Enforce LAN mode?" => "Примусово використовувати режим локальної мережі (LAN)",
         "Log NetResultCore" => "Записувати до журналу NetResultCore",
         "Log NetResultSession" => "Записувати до журналу NetResultSession",
         "Log NetResultRdvSession" => "Записувати до журналу NetResultRdvSession",
         "Log NetResultLobby" => "Записувати до журналу NetResultLobby",
         "Log IP:PORT used by Storm" => "Записувати до журналу IP:PORT, які використовує Storm",
-        "Enforce IP returned by GetAdaptersInfo" => "Примусово задавати IP, який повертає GetAdaptersInfo",
-        "Enforce IP returned by gethostbyname" => "Примусово задавати IP, який повертає gethostbyname",
+        "Enforce IP returned by GetAdaptersInfo" => "Примусово задавати IP-адресу, яку повертає GetAdaptersInfo",
+        "Enforce IP returned by gethostbyname" => "Примусово задавати IP-адресу, яку повертає gethostbyname",
         "Log generated IDs" => "Записувати до журналу створені ідентифікатори",
         "Log storm states" => "Записувати до журналу стани Storm",
         "Log storm state transitions" => "Записувати до журналу переходи між станами Storm",
@@ -659,17 +659,17 @@ pub fn text(source: &str) -> &str {
         "English and Ukrainian interface with instant language switching." => "Англійський та український інтерфейси з миттєвим перемиканням мови.",
         "Modification version" => "Версія модифікації",
         "Modification source on GitHub" => "Вихідний код модифікації на GitHub",
-        "Windows game compatibility fixes" => "Виправлення проблем сумісності гри з Windows",
+        "Windows game compatibility fixes" => "Параметри сумісності гри з Windows",
         "CPU affinity correction" => "Корекція прив’язки до процесорів",
         "Prevents the game from limiting itself to one logical processor. The planned native helper restores the tested affinity mask for DirectX 9 and DirectX 11." => "Призначено для усунення обмеження гри одним логічним процесором. Після інтеграції модуль відновлюватиме задану маску прив’язки в режимах DirectX 9 і DirectX 11.",
         "Borderless window fix (Alt+Tab)" => "Виправлення безрамкового режиму (Alt+Tab)",
         "Uses borderless window mode to improve switching between the game and other Windows applications." => "Безрамковий віконний режим полегшує перемикання між грою та іншими програмами Windows за допомогою Alt+Tab.",
-        "Integration pending: preferences only" => "Виправлення ще не інтегровано. Доступне лише налаштування.",
-        "These choices are saved separately. This diagnostic launcher does not apply either fix yet. The native BlacklistFix module must be integrated and tested first." => "Цей вибір зберігається окремо. Діагностичний лаунчер ще не застосовує жодного виправлення. Спочатку потрібно інтегрувати й перевірити нативний модуль BlacklistFix.",
+        "Integration pending: preferences only" => "Виправлення ще не інтегровано. Наразі доступне лише налаштування параметрів.",
+        "These choices are saved separately. This diagnostic launcher does not apply either fix yet. The native BlacklistFix module must be integrated and tested first." => "Параметри зберігаються окремо. Ця діагностична збірка ще не застосовує виправлень. Спочатку необхідно інтегрувати й перевірити модуль BlacklistFix.",
         "Open BlacklistFix settings" => "Відкрити налаштування BlacklistFix",
-        "Enable CPU affinity correction" => "Увімкнути корекцію прив’язки до процесорів",
+        "Enable CPU affinity correction" => "Увімкнути автоматичне відновлення прив’язки",
         "Enable borderless window fix" => "Увімкнути виправлення безрамкового режиму",
-        "Desired settings for the future native helper" => "Параметри корекції прив’язки до процесорів",
+        "Desired settings for the future native helper" => "Прив’язка ігрового процесу до процесорів",
         "Could not read BlacklistFix preferences" => "Не вдалося прочитати налаштування BlacklistFix",
         "Could not save BlacklistFix preferences" => "Не вдалося зберегти налаштування BlacklistFix",
         "The original game files, game client and network protocol are not changed by these preferences." => "Ці налаштування не змінюють оригінальні файли гри, ігровий клієнт та мережевий протокол.",
@@ -681,14 +681,43 @@ pub fn text(source: &str) -> &str {
         "Available logical processors (estimate)" => "Доступні логічні процесори (оцінка)",
         "Number of logical processors" => "Кількість логічних процесорів",
         "The saved manual count is outside the available range. The preview uses the nearest allowed count." => "Збережена кількість виходить за доступний діапазон. Для попереднього перегляду використовується найближче допустиме значення.",
-        "Planned processor count" => "Запланована кількість логічних процесорів",
+        "Planned processor count" => "Вибрано для гри",
         "CPU affinity correction is disabled" => "Корекцію прив’язки до процесорів вимкнено",
         "Available processor count unknown" => "Кількість доступних процесорів невідома",
         "The actual allowed processor mask must be checked by the native helper when the game starts." => "Допустиму маску прив’язки процесу гри буде перевірено під час її запуску.",
         "Window mode" => "Віконний режим",
-        "Automatic, manual and all-processor affinity modes are available as saved preferences." => "Автоматичний, ручний та режим усіх процесорів доступні як збережені налаштування.",
+        "Automatic, manual and all-processor affinity modes are available as saved preferences." => "Можна зберегти автоматичний або ручний режим прив’язки, а також режим використання всіх доступних логічних процесорів.",
         "Detected processor" => "Виявлений процесор",
         "Not detected" => "Не визначено",
+        "Your identity" => "Ваш ідентифікатор",
+        "Your identity can't be read" => "Не вдалося прочитати ідентифікатор",
+        "This build doesn't carry the client." => "Ця збірка не містить клієнтського модуля.",
+        "Installed." => "Установлено.",
+        "A different version is installed." => "Установлено іншу версію.",
+        "Not installed." => "Не встановлено.",
+        "The game's uplay_r1_loader.dll is missing." => "Файл гри uplay_r1_loader.dll відсутній.",
+        "Removed from the game folder (often by antivirus software): Install puts it back." => "Клієнтський модуль видалено з папки гри (можливо, антивірусом). Установлення відновить його.",
+        "Carried by this launcher" => "Версія клієнта в цій збірці",
+        "Troubleshooting" => "Усунення несправностей",
+        "Error messages" => "Повідомлення про помилки",
+        "Antivirus warnings" => "Попередження антивірусних програм",
+        "No reports yet." => "Звернень ще немає.",
+        "Reply" => "Відповідь",
+        "made" => "створено",
+        "the latest" => "остання копія",
+        "Info" => "Інформація",
+        "Warn" => "Попередження",
+        "Error" => "Помилки",
+        "Debug" => "Налагодження",
+        "Trace" => "Трасування",
+        "Blacklist caps its brightness low, which looks dark under Proton. This lifts the cap and sets a brighter picture by editing Blacklist.ini while the game is closed; turning it off puts the original back." => "У Blacklist обмежено максимальну яскравість, тому під час запуску через Proton зображення може бути надто темним. Цей параметр підвищує допустиму яскравість, змінюючи файл Blacklist.ini, коли гру закрито. Вимкнення параметра відновлює початкові налаштування.",
+        "Blacklist's own brightness does nothing under Proton. This brightens the picture with vkBasalt, a Vulkan layer, when the launcher starts the game: the mid-tones get lighter, black and white stay. In the game, Home turns it off and on." => "Вбудоване регулювання яскравості Blacklist не діє під Proton. Під час запуску гри застосовується шар Vulkan vkBasalt: середні тони стають світлішими, чорний і білий залишаються без змін. У грі клавіша Home вмикає та вимикає цю функцію.",
+        "Windows Firewall keeps the game out" => "Брандмауер Windows блокує вхідні з’єднання гри",
+        "the router gives each destination its own port (strict NAT)" => "Маршрутизатор призначає окремий порт для кожної адреси призначення (суворий NAT)",
+        "reached directly" => "Пряме підключення доступне",
+        "reached through the router's forward" => "Підключення доступне завдяки переадресації порту маршрутизатора",
+        "the router's forward lets nothing in (a firewall, or a second router)" => "Переадресація порту не забезпечує вхідного з’єднання (можлива причина — брандмауер або другий маршрутизатор)",
+        "the router doesn't forward the game's port (UPnP and NAT-PMP off, or none)" => "Маршрутизатор не забезпечує переадресацію ігрового порту (UPnP та NAT-PMP вимкнено або не підтримуються)",
         "Graphics adapter" => "Графічний адаптер",
         "Dedicated video memory" => "Виділена відеопам’ять",
         "MiB" => "МіБ",
@@ -762,7 +791,7 @@ pub fn match_duration(source: &str) -> String {
 pub fn match_status(source: &str) -> String {
     if !is_uk() { return source.into(); }
     if let Some(n) = source.strip_prefix("In lobby · waiting for ").and_then(|s| s.strip_suffix(" more")).filter(|n| number(n)) {
-        return format!("У лобі · очікування гравців: {n}");
+        return format!("У лобі · бракує гравців: {n}");
     }
     let (status, time) = source.split_once(" · ").unwrap_or((source, ""));
     let title = if let Some(rest) = status.strip_prefix("Round ") {
@@ -771,4 +800,27 @@ pub fn match_status(source: &str) -> String {
         if n.is_empty() { format!("Раунд {state}") } else { format!("Раунд {n} {state}") }
     } else { text(status).to_owned() };
     if time.is_empty() { title } else { format!("{title} · {}", match_duration(time)) }
+}
+
+/// Translate the launcher's own relative save timestamps, not remote messages.
+pub fn relative_age(source: &str) -> String {
+    if is_uk() { relative_age_uk(source) } else { source.to_owned() }
+}
+
+pub(crate) fn relative_age_uk(source: &str) -> String {
+    match source {
+        "just now" => return "щойно".into(),
+        "yesterday" => return "учора".into(),
+        _ => {}
+    }
+    let Some((count, unit)) = source.strip_suffix(" ago").and_then(|s| s.split_once(' ')) else { return source.into(); };
+    let Ok(n) = count.parse::<u64>() else { return source.into(); };
+    let forms = match unit {
+        "minute" | "minutes" => ["хвилину", "хвилини", "хвилин"],
+        "hour" | "hours" => ["годину", "години", "годин"],
+        "day" | "days" => ["день", "дні", "днів"],
+        _ => return source.into(),
+    };
+    let form = if (11..=14).contains(&(n % 100)) { 2 } else { match n % 10 { 1 => 0, 2..=4 => 1, _ => 2 } };
+    format!("{n} {} тому", forms[form])
 }

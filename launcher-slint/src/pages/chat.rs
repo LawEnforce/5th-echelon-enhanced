@@ -225,7 +225,7 @@ impl ChatPage {
         view.tx = s(match self.tab.as_str() {
             "global" => crate::locale::text("TX // GLOBAL").to_string(),
             "lobby" => crate::locale::text("TX // LOBBY").to_string(),
-            _ => format!("TX // {}", with_name.to_uppercase()),
+            _ => if crate::locale::is_uk() { format!("ПОВІДОМЛЕННЯ // {}", with_name.to_uppercase()) } else { format!("TX // {}", with_name.to_uppercase()) },
         });
         view.placeholder = s(match self.tab.as_str() {
             _ if read_only => crate::locale::text("Can't send until the network is back").to_string(),

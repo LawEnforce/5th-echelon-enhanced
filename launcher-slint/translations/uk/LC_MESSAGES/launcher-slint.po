@@ -69,7 +69,7 @@ msgstr " очікують приєднання"
 
 msgctxt "launcher"
 msgid ", host"
-msgstr ", ведучий"
+msgstr ", організатор"
 
 msgctxt "launcher"
 msgid ", you"
@@ -209,7 +209,7 @@ msgstr "Досьє: "
 
 msgctxt "launcher"
 msgid "FIELD OPS"
-msgstr "ПОЛЬОВІ ОПЕРАЦІЇ"
+msgstr "ОПЕРАТИВНІ ЗАВДАННЯ"
 
 msgctxt "launcher"
 msgid "Find or host a match…"
@@ -233,7 +233,7 @@ msgstr "Друзі"
 
 msgctxt "launcher"
 msgid "Friends first"
-msgstr "Спочатку друзі"
+msgstr "Пріоритет друзів"
 
 msgctxt "launcher"
 msgid "Friends, requests and blocked players ›"
@@ -249,7 +249,7 @@ msgstr "ЗАПОВНЕНИЙ"
 
 msgctxt "launcher"
 msgid "HOST"
-msgstr "ВЕДУЧИЙ"
+msgstr "ОРГАНІЗАТОР"
 
 msgctxt "launcher"
 msgid "Host a match"
@@ -605,7 +605,7 @@ msgstr "ЗАГІН · "
 
 msgctxt "launcher"
 msgid "Starts the game if it isn't running, then joins the host's match or lobby."
-msgstr "Якщо гру ще не запущено, лаунчер запустить її та приєднається до матчу або лобі ведучого."
+msgstr "Якщо гру ще не запущено, лаунчер запустить її та приєднається до матчу або лобі організатора."
 
 msgctxt "launcher"
 msgid "STATUS"
@@ -678,3 +678,19 @@ msgstr "Вільних місць: "
 msgctxt "launcher"
 msgid "Waiting to join: "
 msgstr "Очікують на приєднання: "
+
+msgctxt "match-filter"
+msgid "Under way"
+msgstr "Тривають"
+
+msgctxt "match-filter"
+msgid "Full"
+msgstr "Заповнені"
+
+msgctxt "launcher"
+msgid "IN THIS MATCH"
+msgstr "ГРАВЦІ В МАТЧІ"
+
+msgctxt "launcher"
+msgid "IN THIS LOBBY"
+msgstr "ГРАВЦІ В ЛОБІ"
