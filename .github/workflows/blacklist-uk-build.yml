@@ -56,47 +56,39 @@ jobs:
           rustup target add i686-pc-windows-msvc x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # No upstream client is bundled or uploaded. The launcher obtains the
-      # exact signed official client on the player's PC at runtime.
-      - name: Build launcher with external official client support
+      # Upstream release build, unchanged client features. Compile verification only:
+      # upstream's licence does not grant redistribution of the entire client.
+      - name: Build unmodified upstream client
         shell: pwsh
         run: |
-          cargo build --locked --release --manifest-path launcher-slint/Cargo.toml --features external-client --target x86_64-pc-windows-msvc
+          cargo build --locked --release -p hooks --target i686-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dll = (Resolve-Path 'target-uk/i686-pc-windows-msvc/release/hooks.dll').Path
+          Get-FileHash $dll -Algorithm SHA256
+          "HOOKS_DLL=$dll" >> $env:GITHUB_ENV
+
+      - name: Build launcher with upstream client
+        shell: pwsh
+        run: |
+          cargo build --locked --release --manifest-path launcher-slint/Cargo.toml --features embed-dll --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test BlacklistFix preferences
         shell: pwsh
         run: |
-          cargo test --locked --release --manifest-path launcher-slint/Cargo.toml --features external-client --target x86_64-pc-windows-msvc blacklistfix::tests
+          cargo test --locked --release --manifest-path launcher-slint/Cargo.toml --features embed-dll --target x86_64-pc-windows-msvc blacklistfix::tests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Test external client validation
+      - name: Record build checksum
         shell: pwsh
         run: |
-          cargo test --locked --release --manifest-path launcher/Cargo.toml --features external-client --target x86_64-pc-windows-msvc external_client_tests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = 'target-uk/x86_64-pc-windows-msvc/release/launcher-slint.exe'
+          Get-FileHash $exe -Algorithm SHA256
 
-      - name: Package launcher only
+      # Do not upload the embedded launcher or client to the public fork.
+      # GitHub Actions destroys the hosted runner after the job.
+      - name: Record compile-only result
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force dist-uk | Out-Null
-          Copy-Item 'target-uk/x86_64-pc-windows-msvc/release/launcher-slint.exe' 'dist-uk/launcher.exe'
-          Copy-Item LICENSE.md dist-uk/
-          $hash = (Get-FileHash 'dist-uk/launcher.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  launcher.exe" | Set-Content 'dist-uk/SHA256SUMS.txt' -Encoding ascii
-          @'
-          BlacklistFix RUN 05B - test candidate, not a signed release.
-          Extract all files and run launcher.exe.
-          Internet required the first time: the launcher downloads the exact official
-          5th Echelon 0.5.8 client from JDevWebb's release and verifies it.
-          The DLL is NOT included in this archive. Existing game checks remain active.
-          Own a legitimate copy of the game. Do not redistribute the upstream client.
-          '@ | Set-Content 'dist-uk/README.txt' -Encoding utf8
-
-      - name: Upload launcher only
-        uses: actions/upload-artifact@v4
-        with:
-          name: BlacklistFix-05B-external-client-x64
-          path: dist-uk/
-          if-no-files-found: error
-          retention-days: 7
+          'RUN 05A: compile verification only. No binary distributed.' >> $env:GITHUB_STEP_SUMMARY
+          'No game, server, signature, or compatibility checks changed.' >> $env:GITHUB_STEP_SUMMARY

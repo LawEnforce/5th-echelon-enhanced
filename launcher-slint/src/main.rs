@@ -62,14 +62,6 @@ fn main() {
     if std::env::var("FE_RENDERER").as_deref() == Ok("software") && std::env::var_os("SLINT_BACKEND").is_none() {
         std::env::set_var("SLINT_BACKEND", "winit-software");
     }
-    #[cfg(feature = "external-client")]
-    if let Err(e) = launcher::dll_utils::prepare_external_client() {
-        tracing::error!("Official external client unavailable: {e}");
-        launcher::logging::show_msgbox(
-            &format!("The official 5th Echelon 0.5.8 client could not be verified or downloaded.\nRestart the launcher with an internet connection to retry.\n\n{e}\n\nНе вдалося отримати або перевірити офіційний клієнт. Перезапустіть лаунчер із підключенням до Інтернету."),
-            "BlacklistFix",
-        );
-    }
     if let Err(e) = ui::run() {
         tracing::error!("the launcher's window failed: {e}");
         launcher::logging::show_msgbox(
