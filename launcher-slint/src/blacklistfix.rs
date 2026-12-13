@@ -98,6 +98,8 @@ fn read_processor_model() -> Option<String> { None }
 pub struct GraphicsAdapter {
     pub name: String,
     pub dedicated_bytes: u64,
+    pub vendor_id: u32,
+    pub device_id: u32,
 }
 
 pub fn graphics_adapters() -> Result<&'static [GraphicsAdapter], &'static str> {
@@ -140,6 +142,8 @@ fn read_graphics_adapters() -> Result<Vec<GraphicsAdapter>, &'static str> {
             adapters.push(GraphicsAdapter {
                 name: adapter_name(&desc.Description).unwrap_or_default(),
                 dedicated_bytes: desc.DedicatedVideoMemory as u64,
+                vendor_id: desc.VendorId,
+                device_id: desc.DeviceId,
             });
         }
         Ok(adapters)
@@ -149,6 +153,47 @@ fn read_graphics_adapters() -> Result<Vec<GraphicsAdapter>, &'static str> {
 #[cfg(not(target_os = "windows"))]
 fn read_graphics_adapters() -> Result<Vec<GraphicsAdapter>, &'static str> {
     Err("Graphics adapter detection unavailable")
+}
+
+/// Compatibility policy for the launcher's renderer only. Intel Haswell and Broadwell
+/// are candidates for the old OpenGL borderless-window presentation defect. This does
+/// not diagnose an individual driver, select the game's GPU or change its renderer.
+#[cfg(any(target_os = "windows", test))]
+fn legacy_intel_renderer(vendor: u32, device: u32) -> bool {
+    vendor == 0x8086 && matches!(device & 0xff00, 0x0400 | 0x0a00 | 0x0c00 | 0x0d00 | 0x1600)
+}
+
+#[cfg(any(target_os = "windows", test))]
+fn choose_launcher_backend(explicit_backend: bool, requested: Option<&str>, legacy_intel: bool) -> Option<&'static str> {
+    if explicit_backend { return None; }
+    match requested {
+        Some("software") => Some("winit-software"),
+        Some("opengl") => Some("winit-femtovg"),
+        _ if legacy_intel => Some("winit-software"),
+        _ => None,
+    }
+}
+
+/// Select before creating the first Slint component. Respect external overrides, and
+/// retain upstream's automatic renderer fallback on other systems.
+#[cfg(target_os = "windows")]
+pub fn configure_launcher_renderer() {
+    let explicit = std::env::var_os("SLINT_BACKEND").is_some();
+    let requested = std::env::var("FE_RENDERER").ok();
+    let legacy = match graphics_adapters() {
+        Ok(adapters) => {
+            for a in adapters {
+                tracing::info!("BlacklistFix launcher GPU: {:04x}:{:04x} {}", a.vendor_id, a.device_id, a.name);
+            }
+            adapters.iter().any(|a| legacy_intel_renderer(a.vendor_id, a.device_id))
+        }
+        Err(e) => { tracing::warn!("BlacklistFix launcher GPU probe: {e}"); false }
+    };
+    if let Some(backend) = choose_launcher_backend(explicit, requested.as_deref(), legacy) {
+        std::env::set_var("SLINT_BACKEND", backend);
+    }
+    tracing::info!("BlacklistFix launcher renderer request: {}; legacy Intel policy: {}; explicit backend: {}",
+        std::env::var("SLINT_BACKEND").unwrap_or_else(|_| "automatic".into()), legacy, explicit);
 }
 
 pub fn minimum_processors(available: usize) -> usize {
@@ -221,6 +266,23 @@ fn save(prefs: &Preferences) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn launcher_renderer_policy_is_targeted_and_overridable() {
+        // Intel HD 5500 (Broadwell) and HD 4600 (Haswell).
+        for id in [0x1616, 0x0412, 0x0416, 0x0a16, 0x0d26] {
+            assert!(legacy_intel_renderer(0x8086, id));
+        }
+        assert!(!legacy_intel_renderer(0x8086, 0x5916)); // newer Intel HD 620
+        assert!(!legacy_intel_renderer(0x10de, 0x1616)); // vendor matters
+        assert!(!legacy_intel_renderer(0x1002, 0x1600));
+        assert_eq!(choose_launcher_backend(false, None, true), Some("winit-software"));
+        assert_eq!(choose_launcher_backend(false, None, false), None);
+        assert_eq!(choose_launcher_backend(false, Some("software"), false), Some("winit-software"));
+        assert_eq!(choose_launcher_backend(false, Some("opengl"), true), Some("winit-femtovg"));
+        assert_eq!(choose_launcher_backend(true, Some("software"), true), None);
+        assert_eq!(choose_launcher_backend(true, None, true), None);
+    }
 
     #[test]
     fn graphics_adapter_name_handles_utf16_and_padding() {

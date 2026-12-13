@@ -1123,6 +1123,10 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
             ui2.scale_ready.store(true, std::sync::atomic::Ordering::Relaxed);
             ui2.rescale();
+            #[cfg(target_os = "windows")]
+            if let Some(w) = ui2.window().upgrade() {
+                log_launcher_geometry(&w, "startup");
+            }
         });
     }
     if ui.setup_shown() {
@@ -1358,6 +1362,19 @@ fn start_ticker(ui: &Arc<Ui>) {
             }
         })
         .ok();
+}
+
+/// Local, read-only geometry diagnostics. Do not transform mouse coordinates.
+#[cfg(target_os = "windows")]
+pub(crate) fn log_launcher_geometry(w: &AppWindow, reason: &str) {
+    use slint::winit_030::WinitWindowAccessor as _;
+    let _ = w.window().with_winit_window(|win| {
+        tracing::info!(
+            "BlacklistFix window ({reason}): fullscreen={}, maximized={}, native scale={}, Slint scale={}, inner={:?}, outer={:?}, Slint physical size={:?}",
+            win.fullscreen().is_some(), win.is_maximized(), win.scale_factor(), w.window().scale_factor(),
+            win.inner_size(), win.outer_size(), w.window().size()
+        );
+    });
 }
 
 /// The window's callbacks.

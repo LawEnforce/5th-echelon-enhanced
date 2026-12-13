@@ -54,8 +54,11 @@ fn main() {
     }
     launcher::logging::init();
     tracing::info!("5th Echelon launcher (Slint) {}", env!("FE_RELEASE"));
-    // OpenGL (femtovg) where there's OpenGL 2 or later; Slint falls back to its software renderer
-    // where there isn't (a virtual machine without its graphics driver), or FE_RENDERER=software.
+    // Preserve the upstream automatic fallback and manual override. On Windows,
+    // use a narrowly scoped software-rendering policy for legacy Intel adapters.
+    #[cfg(target_os = "windows")]
+    blacklistfix::configure_launcher_renderer();
+    #[cfg(not(target_os = "windows"))]
     if std::env::var("FE_RENDERER").as_deref() == Ok("software") && std::env::var_os("SLINT_BACKEND").is_none() {
         std::env::set_var("SLINT_BACKEND", "winit-software");
     }

@@ -440,6 +440,15 @@ impl Ui {
                 let _ = self.window().upgrade_in_event_loop(|w| {
                     let to = !w.window().is_fullscreen();
                     w.window().set_fullscreen(to);
+                    #[cfg(target_os = "windows")]
+                    {
+                        let weak = w.as_weak();
+                        slint::Timer::single_shot(std::time::Duration::from_millis(350), move || {
+                            if let Some(w) = weak.upgrade() {
+                                crate::ui::log_launcher_geometry(&w, "F11");
+                            }
+                        });
+                    }
                 });
             }
             WindowCall::Theme(theme) => {
