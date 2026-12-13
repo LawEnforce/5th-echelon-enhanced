@@ -207,6 +207,18 @@ impl Screen for SettingsPage {
     }
 
     fn chosen(&mut self, app: &AppHandle, id: &str, index: usize) {
+        if matches!(id, "blacklistfix:mode" | "blacklistfix:processors") {
+            let result = if id == "blacklistfix:mode" {
+                crate::blacklistfix::set_mode(index)
+            } else {
+                crate::blacklistfix::set_manual_index(index)
+            };
+            if let Err(e) = result {
+                app.state::<Launcher>().lock().notices.error(format!("{}: {e}", crate::locale::text("Could not save BlacklistFix preferences")));
+                crate::commands::changed(app);
+            }
+            return;
+        }
         if let Some((_, a)) = self.beta_form.as_mut().filter(|_| matches!(id, "beta:dx" | "beta:os")) {
             if id == "beta:dx" {
                 a.dx = if index == 1 { "dx9" } else { "dx11" }.into();
@@ -1341,6 +1353,7 @@ impl SettingsPage {
         r.add(rule());
         r.add(bold(crate::locale::text("CPU affinity correction")));
         r.add(note(crate::locale::text("Prevents the game from limiting itself to one logical processor. The planned native helper restores the tested affinity mask for DirectX 9 and DirectX 11.")));
+        r.add(note(crate::locale::text("Automatic, manual and all-processor affinity modes are available as saved preferences.")));
         r.add(bold(crate::locale::text("Borderless window fix (Alt+Tab)")));
         r.add(note(crate::locale::text("Uses borderless window mode to improve switching between the game and other Windows applications.")));
         r.add(warn(crate::locale::text("Integration pending: preferences only")));
@@ -1398,6 +1411,32 @@ fn blacklistfix(r: &mut Rows) {
     r.card(crate::locale::text("Desired settings for the future native helper"));
     r.add(switch("blacklistfix:affinity", crate::locale::text("Enable CPU affinity correction"), prefs.affinity)
         .sub(crate::locale::text("Prevents the game from limiting itself to one logical processor. The planned native helper restores the tested affinity mask for DirectX 9 and DirectX 11.")));
+    let available = crate::blacklistfix::available_processors();
+    let modes = crate::blacklistfix::AffinityMode::OPTIONS.iter()
+        .map(|(_, id, label)| (id.to_string(), crate::locale::text(label).to_owned()))
+        .collect::<Vec<_>>();
+    r.add(choice("blacklistfix:mode", crate::locale::text("Affinity mode"), &modes, prefs.affinity_mode.id()).enabled(prefs.affinity));
+    r.add(note(crate::locale::text("Automatic mode selects up to eight available logical processors. This is an initial compatibility preset, not a performance benchmark.")));
+    if let Some(n) = available {
+        r.add(text(format!("{}: {n}", crate::locale::text("Available logical processors (estimate)"))));
+        if prefs.affinity_mode == crate::blacklistfix::AffinityMode::Manual {
+            let options = (crate::blacklistfix::minimum_processors(n)..=n)
+                .map(|count| (count.to_string(), count.to_string())).collect::<Vec<_>>();
+            r.add(choice("blacklistfix:processors", crate::locale::text("Number of logical processors"), &options, &prefs.effective_count(n).to_string()).enabled(prefs.affinity));
+            if prefs.manual_processors != prefs.effective_count(n) {
+                r.add(note(crate::locale::text("The saved manual count is outside the available range. The preview uses the nearest allowed count.")));
+            }
+        }
+        if prefs.affinity {
+            r.add(text(format!("{}: {} / {n}", crate::locale::text("Planned processor count"), prefs.effective_count(n))));
+        } else {
+            r.add(note(crate::locale::text("CPU affinity correction is disabled")));
+        }
+    } else {
+        r.add(warn(crate::locale::text("Available processor count unknown")));
+    }
+    r.add(note(crate::locale::text("The actual allowed processor mask must be checked by the native helper when the game starts.")));
+    r.card(crate::locale::text("Window mode"));
     r.add(switch("blacklistfix:borderless", crate::locale::text("Enable borderless window fix"), prefs.borderless)
         .sub(crate::locale::text("Uses borderless window mode to improve switching between the game and other Windows applications.")));
     r.add(note(crate::locale::text("The original game files, game client and network protocol are not changed by these preferences.")));
