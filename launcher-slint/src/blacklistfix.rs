@@ -49,6 +49,50 @@ pub fn available_processors() -> Option<usize> {
     std::thread::available_parallelism().ok().map(|n| n.get())
 }
 
+/// Model name reported by the processor, not a hardcoded hardware profile.
+pub fn processor_model() -> Option<&'static str> {
+    static MODEL: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+    MODEL.get_or_init(read_processor_model).as_deref()
+}
+
+#[cfg(any(target_arch = "x86", target_arch = "x86_64", test))]
+fn clean_processor_model(bytes: &[u8]) -> Option<String> {
+    let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+    let raw = std::str::from_utf8(&bytes[..end]).ok()?;
+    if raw.chars().any(|c| c.is_control() && !c.is_ascii_whitespace()) {
+        return None;
+    }
+    let model = raw.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!model.is_empty()).then_some(model)
+}
+
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+fn read_processor_model() -> Option<String> {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86::__cpuid;
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64::__cpuid;
+    // CPUID's extended brand leaves are optional. Check availability first.
+    #[allow(unused_unsafe)]
+    unsafe {
+        if __cpuid(0x8000_0000).eax < 0x8000_0004 {
+            return None;
+        }
+        let mut bytes = [0u8; 48];
+        for (i, leaf) in (0x8000_0002..=0x8000_0004).enumerate() {
+            let regs = __cpuid(leaf);
+            for (j, word) in [regs.eax, regs.ebx, regs.ecx, regs.edx].into_iter().enumerate() {
+                let at = i * 16 + j * 4;
+                bytes[at..at + 4].copy_from_slice(&word.to_le_bytes());
+            }
+        }
+        clean_processor_model(&bytes)
+    }
+}
+
+#[cfg(not(any(target_arch = "x86", target_arch = "x86_64")))]
+fn read_processor_model() -> Option<String> { None }
+
 pub fn minimum_processors(available: usize) -> usize {
     available.min(2)
 }
@@ -119,6 +163,14 @@ fn save(prefs: &Preferences) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn processor_model_is_normalized_or_unknown() {
+        assert_eq!(clean_processor_model(b"  Intel(R)  Xeon(R) CPU  \0\0").as_deref(), Some("Intel(R) Xeon(R) CPU"));
+        assert_eq!(clean_processor_model(b"    \0"), None);
+        assert_eq!(clean_processor_model(b"\xff"), None);
+        assert_eq!(clean_processor_model(b"CPU\x01"), None);
+    }
 
     #[test]
     fn old_preferences_migrate_without_changing_switches() {

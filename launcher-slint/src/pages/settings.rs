@@ -1417,6 +1417,9 @@ fn blacklistfix(r: &mut Rows) {
         .collect::<Vec<_>>();
     r.add(choice("blacklistfix:mode", crate::locale::text("Affinity mode"), &modes, prefs.affinity_mode.id()).enabled(prefs.affinity));
     r.add(note(crate::locale::text("Automatic mode selects up to eight available logical processors. This is an initial compatibility preset, not a performance benchmark.")));
+    let model = crate::blacklistfix::processor_model()
+        .unwrap_or_else(|| crate::locale::text("Not detected"));
+    r.add(text(format!("{}: {model}", crate::locale::text("Detected processor"))));
     if let Some(n) = available {
         r.add(text(format!("{}: {n}", crate::locale::text("Available logical processors (estimate)"))));
         if prefs.affinity_mode == crate::blacklistfix::AffinityMode::Manual {

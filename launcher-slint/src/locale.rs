@@ -687,6 +687,8 @@ pub fn text(source: &str) -> &str {
         "The actual allowed processor mask must be checked by the native helper when the game starts." => "Фактичну допустиму маску прив’язки має перевіряти нативний модуль під час запуску гри.",
         "Window mode" => "Віконний режим",
         "Automatic, manual and all-processor affinity modes are available as saved preferences." => "Автоматичний, ручний та режим усіх процесорів доступні як збережені налаштування.",
+        "Detected processor" => "Виявлено процесор",
+        "Not detected" => "Не визначено",
         _ => source,
     }
 }
