@@ -207,9 +207,11 @@ impl Screen for SettingsPage {
     }
 
     fn chosen(&mut self, app: &AppHandle, id: &str, index: usize) {
-        if matches!(id, "blacklistfix:mode" | "blacklistfix:processors") {
+        if matches!(id, "blacklistfix:mode" | "blacklistfix:processors" | "blacklistfix:delay") {
             let result = if id == "blacklistfix:mode" {
                 crate::blacklistfix::set_mode(index)
+            } else if id == "blacklistfix:delay" {
+                crate::blacklistfix::set_delay_index(index)
             } else {
                 crate::blacklistfix::set_manual_index(index)
             };
@@ -1352,7 +1354,7 @@ impl SettingsPage {
         r.add(note(crate::locale::text("English and Ukrainian interface with instant language switching.")));
         r.add(rule());
         r.add(bold(crate::locale::text("CPU affinity correction")));
-        r.add(note(crate::locale::text("When enabled, the monitor checks and restores the selected CPU affinity every 500 ms after starting DirectX 9 or DirectX 11.")));
+        r.add(note(crate::locale::text("After the initial delay, the monitor checks and restores CPU affinity every 500 ms in DirectX 9 and DirectX 11.")));
         r.add(note(crate::locale::text("Automatic, manual and all-processor affinity modes are available as saved preferences.")));
         r.add(bold(crate::locale::text("Borderless window fix (Alt+Tab)")));
         r.add(note(crate::locale::text("Uses borderless window mode to improve switching between the game and other Windows applications.")));
@@ -1400,7 +1402,7 @@ fn notifications(v: &Value, r: &mut Rows) {
 fn blacklistfix(r: &mut Rows) {
     r.card(crate::locale::text("Windows game compatibility fixes"));
     r.add(warn(crate::locale::text("Borderless integration pending")));
-    r.add(note(crate::locale::text("CPU affinity is applied after game launch when enabled. Borderless is still a saved preference only.")));
+    r.add(note(crate::locale::text("CPU affinity is applied after a configurable startup delay. Borderless is still a saved preference only.")));
     let prefs = match crate::blacklistfix::load() {
         Ok(prefs) => prefs,
         Err(e) => {
@@ -1410,7 +1412,12 @@ fn blacklistfix(r: &mut Rows) {
     };
     r.card(crate::locale::text("Game CPU affinity settings"));
     r.add(switch("blacklistfix:affinity", crate::locale::text("Enable CPU affinity correction"), prefs.affinity)
-        .sub(crate::locale::text("When enabled, the monitor checks and restores the selected CPU affinity every 500 ms after starting DirectX 9 or DirectX 11.")));
+        .sub(crate::locale::text("After the initial delay, the monitor checks and restores CPU affinity every 500 ms in DirectX 9 and DirectX 11.")));
+    let delays = crate::blacklistfix::AFFINITY_DELAYS.iter()
+        .map(|n| (n.to_string(), format!("{n} {}", crate::locale::text("sec"))))
+        .collect::<Vec<_>>();
+    r.add(choice("blacklistfix:delay", crate::locale::text("Delay before first affinity correction"), &delays, &prefs.effective_delay_seconds().to_string()).enabled(prefs.affinity));
+    r.add(note(crate::locale::text("The delay starts when the game process is found. The default is 60 seconds; zero applies the correction immediately.")));
     let available = crate::blacklistfix::available_processors();
     let modes = crate::blacklistfix::AffinityMode::OPTIONS.iter()
         .map(|(_, id, label)| (id.to_string(), crate::locale::text(label).to_owned()))
@@ -1438,7 +1445,7 @@ fn blacklistfix(r: &mut Rows) {
     } else {
         r.add(warn(crate::locale::text("Available processor count unknown")));
     }
-    r.add(note(crate::locale::text("The monitor checks the actual system affinity mask when the game starts. Changes take effect on the next launch.")));
+    r.add(note(crate::locale::text("The monitor checks the actual system affinity mask after the delay. Changes take effect on the next launch.")));
     match crate::blacklistfix::graphics_adapters() {
         Ok(adapters) if !adapters.is_empty() => {
             for (i, adapter) in adapters.iter().enumerate() {

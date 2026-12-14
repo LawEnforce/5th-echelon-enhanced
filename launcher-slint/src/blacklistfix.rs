@@ -2,6 +2,8 @@
 use serde::{Deserialize, Serialize};
 
 pub const VERSION: &str = "0.1.0-dev";
+pub const AFFINITY_DELAYS: [u32; 8] = [0, 15, 30, 45, 60, 75, 90, 120];
+pub const DEFAULT_AFFINITY_DELAY: u32 = 60;
 
 /// The monitor checks the system affinity mask of the actual game process.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -36,11 +38,12 @@ pub struct Preferences {
     pub borderless: bool,
     pub affinity_mode: AffinityMode,
     pub manual_processors: usize,
+    pub affinity_delay_seconds: u32,
 }
 
 impl Default for Preferences {
     fn default() -> Self {
-        Self { affinity: false, borderless: false, affinity_mode: AffinityMode::Auto, manual_processors: 8 }
+        Self { affinity: false, borderless: false, affinity_mode: AffinityMode::Auto, manual_processors: 8, affinity_delay_seconds: DEFAULT_AFFINITY_DELAY }
     }
 }
 
@@ -201,6 +204,10 @@ pub fn minimum_processors(available: usize) -> usize {
 }
 
 impl Preferences {
+    pub fn effective_delay_seconds(&self) -> u32 {
+        if AFFINITY_DELAYS.contains(&self.affinity_delay_seconds) { self.affinity_delay_seconds } else { DEFAULT_AFFINITY_DELAY }
+    }
+
     pub fn effective_count(&self, available: usize) -> usize {
         if available == 0 { return 0; }
         match self.affinity_mode {
@@ -251,6 +258,14 @@ pub fn set_manual_index(index: usize) -> Result<(), String> {
         return Err("Manual affinity mode is disabled".into());
     }
     prefs.manual_processors = count;
+    save(&prefs)
+}
+
+pub fn set_delay_index(index: usize) -> Result<(), String> {
+    let seconds = *AFFINITY_DELAYS.get(index).ok_or("Invalid affinity delay")?;
+    let mut prefs = load()?;
+    if !prefs.affinity { return Err("CPU affinity correction is disabled".into()); }
+    prefs.affinity_delay_seconds = seconds;
     save(&prefs)
 }
 
@@ -406,7 +421,16 @@ mod affinity_monitor {
             }
             std::thread::sleep(INTERVAL);
         };
-        tracing::info!("BlacklistFix: affinity monitor started for pid={pid}");
+        let delay = prefs.effective_delay_seconds();
+        tracing::info!("BlacklistFix: affinity monitor started for pid={pid}; first correction after {delay} s");
+        // Wait on the exact process handle: an early exit cancels the delay.
+        // No affinity read/write is performed during the initial waiting period.
+        let wait = unsafe { WaitForSingleObject(handle.0, delay * 1000) };
+        if wait != WAIT_TIMEOUT {
+            tracing::info!("BlacklistFix: initial wait ended before correction pid={pid}, wait={wait}");
+            return;
+        }
+        tracing::info!("BlacklistFix: initial delay completed pid={pid}; applying selected affinity");
         let mut corrections = 0u32;
         loop {
             let wait = unsafe { WaitForSingleObject(handle.0, 0) };
@@ -500,6 +524,7 @@ mod tests {
         assert!(p.affinity && p.borderless);
         assert_eq!(p.affinity_mode, AffinityMode::Auto);
         assert_eq!(p.manual_processors, 8);
+        assert_eq!(p.effective_delay_seconds(), 60);
     }
 
     #[test]
@@ -537,11 +562,24 @@ mod tests {
     }
 
     #[test]
+    fn affinity_delay_is_bounded_and_migrates() {
+        let mut p = Preferences::default();
+        assert_eq!(p.effective_delay_seconds(), 60);
+        for seconds in AFFINITY_DELAYS {
+            p.affinity_delay_seconds = seconds;
+            assert_eq!(p.effective_delay_seconds(), seconds);
+        }
+        p.affinity_delay_seconds = u32::MAX;
+        assert_eq!(p.effective_delay_seconds(), 60);
+    }
+
+    #[test]
     fn preferences_round_trip() {
-        let p = Preferences { affinity: true, borderless: false, affinity_mode: AffinityMode::Manual, manual_processors: 16 };
+        let p = Preferences { affinity: true, borderless: false, affinity_mode: AffinityMode::Manual, manual_processors: 16, affinity_delay_seconds: 75 };
         let restored: Preferences = serde_json::from_str(&serde_json::to_string(&p).unwrap()).unwrap();
         assert!(restored.affinity && !restored.borderless);
         assert_eq!(restored.affinity_mode, AffinityMode::Manual);
         assert_eq!(restored.manual_processors, 16);
+        assert_eq!(restored.effective_delay_seconds(), 75);
     }
 }

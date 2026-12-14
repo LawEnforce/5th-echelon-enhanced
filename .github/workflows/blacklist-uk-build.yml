@@ -94,9 +94,9 @@ jobs:
           $hash = (Get-FileHash 'dist-uk/launcher.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  launcher.exe" | Set-Content 'dist-uk/SHA256SUMS.txt' -Encoding ascii
           @'
-          BlacklistFix RUN 07A — test candidate, not a public release.
+          BlacklistFix RUN 07B — test candidate, not a public release.
           Extract all files, then run launcher.exe.
-          CPU affinity integration: runtime testing required.
+          CPU affinity: configurable first correction delay (60 seconds by default); runtime testing required.
           Borderless remains a saved preference; not implemented in this candidate.
           Original embedded-client build and compatibility checks retained.
           '@ | Set-Content 'dist-uk/README.txt' -Encoding utf8
@@ -113,5 +113,5 @@ jobs:
       - name: Record test delivery
         shell: pwsh
         run: |
-          'RUN 07A: embedded-client build, affinity tests and test ZIP completed.' >> $env:GITHUB_STEP_SUMMARY
+          'RUN 07B: embedded-client build, affinity tests and test ZIP completed.' >> $env:GITHUB_STEP_SUMMARY
           'Runtime affinity verification pending; no GitHub Release created.' >> $env:GITHUB_STEP_SUMMARY
